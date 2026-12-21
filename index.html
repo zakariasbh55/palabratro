@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05080f" />
+  <title>PALABRATRO // es-419 Cyberpunk Deckbuilder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- TITLE SCREEN -->
+  <section id="title-screen" class="screen active">
+    <div class="title-card">
+      <div class="terminal-pill">SYS.BREACH // es-419</div>
+      <h1 class="logo-text">PALABRA<span>TRO</span></h1>
+      <p class="title-sub">
+        Build poker combos from Latin American Spanish words, then hit the
+        <strong>Decode Rush</strong> reflex timer to crack neon firewalls.
+      </p>
+
+      <div class="suit-legend">
+        <span class="badge suit-noun">● SUSTANTIVO</span>
+        <span class="badge suit-verb">▲ VERBO</span>
+        <span class="badge suit-adj">◆ ADJETIVO</span>
+        <span class="badge suit-slang">★ MODISMO (WILD)</span>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-lg">JACK IN</button>
+      <div id="title-best" class="best-line"></div>
+    </div>
+  </section>
+
+  <!-- MAIN GAME SCREEN -->
+  <section id="game-screen" class="screen">
+    <!-- TOP HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="node-tag">
+          <span id="hud-node">NODE 1/6</span>
+          <span id="hud-node-name" class="node-name">GATEWAY-01</span>
+        </div>
+        <div id="hud-boss-badge" class="boss-badge hidden"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="credits-pill" title="Credits">₵<span id="hud-credits">0</span></div>
+        <button id="btn-deck" class="btn-icon" title="Deck & Study Log" aria-label="Open deck">DECK</button>
+        <button id="btn-rules" class="btn-icon" title="Hand Rankings" aria-label="Open rules">?</button>
+        <button id="btn-mute" class="btn-icon" title="Toggle Sound" aria-label="Toggle sound">SFX</button>
+      </div>
+    </header>
+
+    <!-- SCORE / FIREWALL BAR -->
+    <section class="firewall-panel">
+      <div class="firewall-row">
+        <div class="firewall-score">
+          <span class="label">BREACH</span>
+          <span id="hud-score-text" class="value-cyan">0</span>
+          <span class="divider">/</span>
+          <span id="hud-target-text" class="value-red">250</span>
+        </div>
+        <div class="resources-row">
+          <div class="res-pill" title="Hands Remaining">
+            <span>HND</span>
+            <strong id="hud-hands" class="value-cyan">4</strong>
+          </div>
+          <div class="res-pill" title="Discards Remaining">
+            <span>DSC</span>
+            <strong id="hud-discards" class="value-red">3</strong>
+          </div>
+        </div>
+      </div>
+      <div class="hp-track">
+        <div id="hud-hp-fill" class="hp-fill" style="width: 0%"></div>
+      </div>
+      <div id="implants-bar" class="implants-bar"></div>
+    </section>
+
+    <!-- LIVE HAND PREVIEW -->
+    <section class="preview-panel">
+      <div class="preview-main">
+        <div id="hand-name" class="hand-name">TAP UP TO 5 CARDS</div>
+        <div class="formula-box">
+          <span id="hand-chips" class="chip-box">0</span>
+          <span class="times">×</span>
+          <span id="hand-mult" class="mult-box">0</span>
+        </div>
+      </div>
+      <div class="preview-meta">
+        <div id="hand-tags" class="hand-tags"></div>
+        <div class="piles-info">
+          <span>DECK <strong id="deck-count">40</strong></span>
+          <span>DISC <strong id="discard-count">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAND GRID -->
+    <main class="hand-stage">
+      <div id="hand-grid" class="hand-grid"></div>
+    </main>
+
+    <!-- BOTTOM ACTION BAR -->
+    <footer class="controls-bar">
+      <div class="sort-row">
+        <button id="btn-sort-suit" class="btn btn-ghost btn-sm">SORT: SUIT</button>
+        <button id="btn-sort-syll" class="btn btn-ghost btn-sm">SORT: SYLL</button>
+        <button id="btn-clear" class="btn btn-ghost btn-sm">CLEAR</button>
+      </div>
+      <div class="action-row">
+        <button id="btn-discard" class="btn btn-danger" disabled>DISCARD</button>
+        <button id="btn-execute" class="btn btn-primary" disabled>
+          EXECUTE (<span id="execute-count">0</span>/5)
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- DECODE RUSH OVERLAY (PHASE 2) -->
+  <div id="decode-overlay" class="overlay hidden">
+    <div class="modal decode-modal">
+      <div class="decode-header">
+        <span class="terminal-pill amber">DECODE RUSH</span>
+        <span id="decode-progress" class="mono-dim">1 / 3</span>
+      </div>
+      <div class="timer-track">
+        <div id="decode-timer-fill" class="timer-fill" style="width: 100%"></div>
+      </div>
+      <div class="decode-stats">
+        <span>TIME <strong id="decode-timer-text">7.0s</strong></span>
+        <span>STREAK <strong id="decode-streak" class="value-lime">0</strong></span>
+        <span>MULT <strong id="decode-mult-preview" class="value-amber">×1.00</strong></span>
+      </div>
+
+      <div class="decode-prompt">
+        <div id="decode-card-suit" class="badge suit-noun">SUSTANTIVO</div>
+        <div id="decode-word" class="decode-word">palabra</div>
+        <div id="decode-sylls" class="mono-dim">3 syllables</div>
+      </div>
+
+      <div id="decode-choices" class="decode-choices"></div>
+    </div>
+  </div>
+
+  <!-- HAND RESULT OVERLAY -->
+  <div id="result-overlay" class="overlay hidden">
+    <div class="modal result-modal">
+      <div class="terminal-pill">HAND RESOLVED</div>
+      <h2 id="result-hand-name" class="result-title">FLUSH</h2>
+      <div id="result-breakdown" class="result-breakdown"></div>
+      <div id="result-total" class="result-total">+0</div>
+      <div id="result-shatter" class="shatter-alert hidden"></div>
+      <div id="result-cards-review" class="review-list"></div>
+      <button id="btn-result-continue" class="btn btn-primary btn-block">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- BLACK-MARKET SHOP OVERLAY -->
+  <div id="shop-overlay" class="overlay hidden">
+    <div class="modal shop-modal">
+      <div class="shop-header">
+        <div>
+          <div class="terminal-pill amber">BLACK-MARKET TERMINAL</div>
+          <h2 id="shop-node-cleared" class="shop-title">NODE CLEARED</h2>
+        </div>
+        <div class="credits-pill big">₵<span id="shop-credits">0</span></div>
+      </div>
+
+      <div class="shop-section">
+        <div class="section-label">IMPLANTS (MAX 4)</div>
+        <div id="shop-implants" class="shop-grid"></div>
+      </div>
+
+      <div class="shop-section">
+        <div class="section-label">RARE es-419 DATA PACK</div>
+        <div id="shop-cards" class="shop-grid"></div>
+      </div>
+
+      <div class="shop-section">
+        <div class="section-label">DECK MODIFICATION</div>
+        <button id="shop-upgrade-btn" class="btn btn-upgrade btn-block">
+          <span>APPLY CARD MOD (HOLO / NEON / GLASS)</span>
+          <strong id="shop-upgrade-price">₵4</strong>
+        </button>
+      </div>
+
+      <div class="shop-footer">
+        <button id="shop-reroll-btn" class="btn btn-ghost">REROLL (₵2)</button>
+        <button id="btn-next-node" class="btn btn-primary">NEXT NODE →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PICK CARD MOD OVERLAY -->
+  <div id="pick-overlay" class="overlay hidden">
+    <div class="modal pick-modal">
+      <h2 id="pick-title" class="shop-title">MOD A CARD</h2>
+      <p id="pick-subtitle" class="mono-dim">Choose 1 card from your deck to upgrade.</p>
+      <div id="pick-grid" class="pick-grid"></div>
+      <button id="btn-pick-cancel" class="btn btn-ghost btn-block">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- DECK & STUDY LOG OVERLAY -->
+  <div id="deck-overlay" class="overlay hidden">
+    <div class="modal deck-modal">
+      <div class="shop-header">
+        <div>
+          <div class="terminal-pill">LEXICON & DECK</div>
+          <div id="deck-stats" class="mono-dim">40 cards</div>
+        </div>
+        <button id="deck-study-toggle" class="btn btn-ghost btn-sm">SHOW ALL MEANINGS</button>
+      </div>
+      <div id="deck-list" class="deck-list"></div>
+      <button id="btn-deck-close" class="btn btn-primary btn-block">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- RULES / HAND RANKINGS OVERLAY -->
+  <div id="rules-overlay" class="overlay hidden">
+    <div class="modal rules-modal">
+      <div class="terminal-pill">CIPHER MANUAL</div>
+      <h2 class="shop-title">HAND RANKINGS</h2>
+      <div class="rules-list">
+        <div><strong>MODISMO ROYALE</strong><span>5 Slang, Sylls 1–5</span><em>125 × 9</em></div>
+        <div><strong>STRAIGHT FLUSH</strong><span>Same suit, Sylls 1–5</span><em>100 × 8</em></div>
+        <div><strong>FOUR OF A KIND</strong><span>4 matching syllables</span><em>60 × 7</em></div>
+        <div><strong>FULL HOUSE</strong><span>3 + 2 matching sylls</span><em>45 × 5</em></div>
+        <div><strong>SLANG FLUSH</strong><span>5 Modismo cards</span><em>58 × 5</em></div>
+        <div><strong>FLUSH</strong><span>5 same suit (Slang=Wild)</span><em>38 × 4</em></div>
+        <div><strong>STRAIGHT</strong><span>Syllables 1–2–3–4–5</span><em>35 × 4</em></div>
+        <div><strong>THREE OF A KIND</strong><span>3 matching syllables</span><em>30 × 3</em></div>
+        <div><strong>TWO PAIR</strong><span>2 + 2 matching sylls</span><em>22 × 2</em></div>
+        <div><strong>PAIR</strong><span>2 matching syllables</span><em>12 × 2</em></div>
+        <div><strong>HIGH WORD</strong><span>Any other hand</span><em>6 × 1</em></div>
+      </div>
+      <div class="rules-note">
+        <strong>SINTAXIS BONUS:</strong> Include Noun + Verb + Adj (+25 Chips, +2 Mult). Select them in strict order <em>Noun → Verb → Adj</em> for <strong>ORDEN PERFECTO</strong> (+40 Chips, +3 Mult)!
+      </div>
+      <div class="rules-note">
+        <strong>MODISMOS (es-419):</strong> Count as <em>Wild Suit</em> for Flushes and give +1 Mult each (unless blocked by a Boss rule).
+      </div>
+      <div class="rules-note">
+        <strong>CARD MODS:</strong> <span class="mod-holo">HOLO</span> +35 Chips · <span class="mod-neon">NEON</span> +4 Mult · <span class="mod-glass">GLASS</span> ×1.5 Mult (25% shatter risk).
+      </div>
+      <button id="btn-rules-close" class="btn btn-primary btn-block">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- END / VICTORY OVERLAY -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="modal end-modal">
+      <div id="end-title" class="logo-text small">FIREWALL<span> HELD</span></div>
+      <p id="end-subtitle" class="mono-dim"></p>
+      <div id="end-stats" class="end-stats"></div>
+      <div class="end-actions">
+        <button id="btn-end-continue" class="btn btn-amber hidden">OVERCLOCK (ENDLESS)</button>
+        <button id="btn-end-restart" class="btn btn-primary">NEW RUN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
