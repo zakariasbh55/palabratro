@@ -35,7 +35,7 @@
   const sfx = {
     select:   () => beep(560, 0.05, "triangle", 0.05, 740),
     unselect: () => beep(360, 0.05, "triangle", 0.04, 260),
-    swap:     () => beep(480, 0.07, "sine", 0.05, 680),
+    decrypt:  () => { beep(720, 0.06, "sine", 0.06, 980); setTimeout(() => beep(1040, 0.09, "triangle", 0.05, 1320), 55); },
     discard:  () => beep(210, 0.14, "sawtooth", 0.04, 110),
     execute:  () => { beep(440, 0.09, "square", 0.04, 860); setTimeout(() => beep(660, 0.11, "triangle", 0.05, 1020), 60); },
     correct:  () => beep(680, 0.09, "triangle", 0.07, 1040),
@@ -51,19 +51,10 @@
 
   // === CONSTANTS & DIFFICULTY MODES ===
   const DIFF_MODES = {
-    starter:  { id: "starter",  label: "STARTER (T1–2)",  maxTier: 2, targetScale: 0.8 },
-    balanced: { id: "balanced", label: "BALANCED (T1–4)", maxTier: 4, targetScale: 1.0 },
-    full:     { id: "full",     label: "FULL (T1–5)",     maxTier: 5, targetScale: 1.0 },
+    starter:  { id: "starter",  label: "STARTER",   targetScale: 0.78 },
+    balanced: { id: "balanced", label: "BALANCED",  targetScale: 1.0 },
+    full:     { id: "full",     label: "OVERCLOCK", targetScale: 1.25 },
   };
-
-  const BASE_NODES = [
-    { name: "GATEWAY-01",  target: 280,  reward: 6,  bossRule: "none",         bossLabel: "" },
-    { name: "PROXY-02",    target: 620,  reward: 7,  bossRule: "none",         bossLabel: "" },
-    { name: "ICE-BREAKER", target: 1100, reward: 9,  bossRule: "no_slang",     bossLabel: "BOSS: NO SLANG BONUS OR WILD SUIT" },
-    { name: "CIPHER-04",   target: 1750, reward: 10, bossRule: "none",         bossLabel: "" },
-    { name: "PULSE-WALL",  target: 2700, reward: 12, bossRule: "time_crunch",  bossLabel: "BOSS: -2.0s DECODE TIMER" },
-    { name: "CORE NEXUS",  target: 4200, reward: 15, bossRule: "heavy_filter", bossLabel: "BOSS: TIER 1–2 CARDS HALVED" },
-  ];
 
   const BOSS_ROTATION = [
     { bossRule: "no_slang",     bossLabel: "BOSS: NO SLANG BONUS OR WILD SUIT" },
@@ -71,71 +62,21 @@
     { bossRule: "heavy_filter", bossLabel: "BOSS: TIER 1–2 CARDS HALVED" },
   ];
 
-  const SINGULAR_S_WORDS = new Set([
-    "país", "mes", "dios", "gris", "lunes", "martes", "miércoles", "jueves",
-    "viernes", "crisis", "virus", "campus", "bus", "gas", "estrés", "interés",
-    "análisis", "tesis", "dosis", "oasis", "atlas", "cactus", "status", "tenis",
-  ]);
-
-  const STRESSED_A_FEM = new Set(["agua", "águila", "alma", "arma", "área", "hambre", "ala", "hacha"]);
-
-  // Common irregular present-tense verbs for clean auto-conjugation
-  const IRREG_CONJ = {
-    ir:        { yo: "voy",       tu: "vas",         el: "va",         nos: "vamos",       ellos: "van" },
-    ver:       { yo: "veo",       tu: "ves",         el: "ve",         nos: "vemos",       ellos: "ven" },
-    ser:       { yo: "soy",       tu: "eres",        el: "es",         nos: "somos",       ellos: "son" },
-    estar:     { yo: "estoy",     tu: "estás",       el: "está",       nos: "estamos",     ellos: "están" },
-    tener:     { yo: "tengo",     tu: "tienes",      el: "tiene",      nos: "tenemos",     ellos: "tienen" },
-    hacer:     { yo: "hago",      tu: "haces",       el: "hace",       nos: "hacemos",     ellos: "hacen" },
-    poder:     { yo: "puedo",     tu: "puedes",      el: "puede",      nos: "podemos",     ellos: "pueden" },
-    querer:    { yo: "quiero",    tu: "quieres",     el: "quiere",     nos: "queremos",    ellos: "quieren" },
-    decir:     { yo: "digo",      tu: "dices",       el: "dice",       nos: "decimos",     ellos: "dicen" },
-    venir:     { yo: "vengo",     tu: "vienes",      el: "viene",      nos: "venimos",     ellos: "vienen" },
-    saber:     { yo: "sé",        tu: "sabes",       el: "sabe",       nos: "sabemos",     ellos: "saben" },
-    dar:       { yo: "doy",       tu: "das",         el: "da",         nos: "damos",       ellos: "dan" },
-    salir:     { yo: "salgo",     tu: "sales",       el: "sale",       nos: "salimos",     ellos: "salen" },
-    poner:     { yo: "pongo",     tu: "pones",       el: "pone",       nos: "ponemos",     ellos: "ponen" },
-    traer:     { yo: "traigo",    tu: "traes",       el: "trae",       nos: "traemos",     ellos: "traen" },
-    oír:       { yo: "oigo",      tu: "oyes",        el: "oye",        nos: "oímos",       ellos: "oyen" },
-    seguir:    { yo: "sigo",      tu: "sigues",      el: "sigue",      nos: "seguimos",    ellos: "siguen" },
-    conseguir: { yo: "consigo",   tu: "consigues",   el: "consigue",   nos: "conseguimos", ellos: "consiguen" },
-    pedir:     { yo: "pido",      tu: "pides",       el: "pide",       nos: "pedimos",     ellos: "piden" },
-    sentir:    { yo: "siento",    tu: "sientes",     el: "siente",     nos: "sentimos",    ellos: "sienten" },
-    dormir:    { yo: "duermo",    tu: "duermes",     el: "duerme",     nos: "dormimos",    ellos: "duermen" },
-    volver:    { yo: "vuelvo",    tu: "vuelves",     el: "vuelve",     nos: "volvemos",    ellos: "vuelven" },
-    encontrar: { yo: "encuentro", tu: "encuentras",  el: "encuentra",  nos: "encontramos", ellos: "encuentran" },
-    pensar:    { yo: "pienso",    tu: "piensas",     el: "piensa",     nos: "pensamos",    ellos: "piensan" },
-    empezar:   { yo: "empiezo",   tu: "empiezas",    el: "empieza",    nos: "empezamos",   ellos: "empiezan" },
-    entender:  { yo: "entiendo",  tu: "entiendes",   el: "entiende",   nos: "entendemos",  ellos: "entienden" },
-    perder:    { yo: "pierdo",    tu: "pierdes",     el: "pierde",     nos: "perdemos",    ellos: "pierden" },
-    jugar:     { yo: "juego",     tu: "juegas",      el: "juega",      nos: "jugamos",     ellos: "juegan" },
-    contar:    { yo: "cuento",    tu: "cuentas",     el: "cuenta",     nos: "contamos",    ellos: "cuentan" },
-    recordar:  { yo: "recuerdo",  tu: "recuerdas",   el: "recuerda",   nos: "recordamos",  ellos: "recuerdan" },
-    mostrar:   { yo: "muestro",   tu: "muestras",    el: "muestra",    nos: "mostramos",   ellos: "muestran" },
-    mover:     { yo: "muevo",     tu: "mueves",      el: "mueve",      nos: "movemos",     ellos: "mueven" },
-    morir:     { yo: "muero",     tu: "mueres",      el: "muere",      nos: "morimos",     ellos: "mueren" },
-    conocer:   { yo: "conozco",   tu: "conoces",     el: "conoce",     nos: "conocemos",   ellos: "conocen" },
-    parecer:   { yo: "parezco",   tu: "pareces",     el: "parece",     nos: "parecemos",   ellos: "parecen" },
-    producir:  { yo: "produzco",  tu: "produces",    el: "produce",    nos: "producimos",  ellos: "producen" },
-    conducir:  { yo: "conduzco",  tu: "conduces",    el: "conduce",    nos: "conducimos",  ellos: "conducen" },
-  };
-
-  const POS_SHORT = { noun: "NOUN", verb: "VERB", adj: "ADJ", adv: "ADV", expr: "EXPR" };
   const MAX_HAND_SIZE = 8;
+  const MAX_FLAIR = 2;
   const MAX_IMPLANTS = 4;
+  const CARD_PEEK_COST = 1;
+  const SENTENCE_PEEK_COST = 2;
 
   let uidCounter = 1;
-  let runCounter = 0;
-  let wordBank = ALL_WORDS.slice();
+  let scenesData = FALLBACK_SCENES.slice();
   let selectedDiff = "balanced";
-  let bootReady = false;
-  let busyMT = false;
 
   let state = null;
   let pendingExecution = null;
   let decodeState = null;
   let shopState = null;
-  let studyShowAll = false;
+  let showSceneInLog = false;
   let toastTimer = null;
   let animateDeal = false;
 
@@ -144,8 +85,8 @@
   function loadStorage() {
     try {
       return {
-        bestScore: Number(localStorage.getItem("palabratro_v5_best_score") || 0),
-        bestNode: Number(localStorage.getItem("palabratro_v5_best_node") || 0),
+        bestScore: Number(localStorage.getItem("palabratro_v6_best_score") || 0),
+        bestNode: Number(localStorage.getItem("palabratro_v6_best_node") || 0),
       };
     } catch { return { bestScore: 0, bestNode: 0 }; }
   }
@@ -153,8 +94,8 @@
   function saveRecord(score, nodeIdx) {
     try {
       const prev = loadStorage();
-      if (score > prev.bestScore) localStorage.setItem("palabratro_v5_best_score", String(score));
-      if (nodeIdx > prev.bestNode) localStorage.setItem("palabratro_v5_best_node", String(nodeIdx));
+      if (score > prev.bestScore) localStorage.setItem("palabratro_v6_best_score", String(score));
+      if (nodeIdx > prev.bestNode) localStorage.setItem("palabratro_v6_best_node", String(nodeIdx));
     } catch {}
   }
 
@@ -167,22 +108,17 @@
     return a;
   }
 
-  function makeCard(def) { return { ...def, uid: uidCounter++, mod: null }; }
-  function hasImplant(id) { return state.implants.some((imp) => imp.id === id); }
-  function getPos(card) { return card.suit === "slang" ? (card.pos || "noun") : card.suit; }
-  function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ""; }
+  function norm(w) {
+    return (w || "").toLowerCase().replace(/[.,;:!?¡¿"'()—]/g, "").trim();
+  }
 
-  function getNodeConfig(nodeIndex) {
-    const scale = DIFF_MODES[state ? state.difficulty : selectedDiff].targetScale;
-    if (nodeIndex < BASE_NODES.length) {
-      const b = BASE_NODES[nodeIndex];
-      return { ...b, target: Math.round((b.target * scale) / 10) * 10 };
-    }
-    const extra = nodeIndex - BASE_NODES.length + 1;
-    const baseMax = BASE_NODES[BASE_NODES.length - 1].target * scale;
-    const target = Math.round((baseMax * Math.pow(1.55, extra)) / 50) * 50;
-    const boss = BOSS_ROTATION[(extra - 1) % BOSS_ROTATION.length];
-    return { name: `OVERCLOCK-0${extra}`, target, reward: 12 + extra * 2, bossRule: boss.bossRule, bossLabel: boss.bossLabel };
+  function splitTokenPunct(tok) {
+    const m = tok.match(/^([¡¿"'(]*)(.*?)([.,;:!?"')]*)$/);
+    return m ? { lead: m[1], core: m[2], trail: m[3] } : { lead: "", core: tok, trail: "" };
+  }
+
+  function hasImplant(id) {
+    return state.implants.some((imp) => imp.id === id);
   }
 
   function showToast(msg) {
@@ -207,362 +143,200 @@
     requestAnimationFrame(step);
   }
 
-  // === LEXICON & ON-DEVICE NEURAL PRELOADER ===
-  function updateLoaderUI(pct, label, isDone = false) {
-    $("ai-loader-pct").textContent = `${pct}%`;
-    $("ai-loader-label").textContent = label;
-    $("ai-loader-fill").style.width = `${pct}%`;
-    if (isDone) $("ai-loader").classList.add("ready");
-  }
-
-  async function loadWordDatabase() {
-    const curatedMap = new Map();
-    for (const w of ALL_WORDS) curatedMap.set(w.word.toLowerCase(), w);
+  // === LOAD SCENE DATABASE (INSTANT, NO AI DOWNLOAD) ===
+  async function loadScenesDatabase() {
     try {
-      const res = await fetch("data/words.json");
+      const res = await fetch("data/scenes.json");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = await res.json();
-      const merged = ALL_WORDS.slice();
-      const list = Array.isArray(payload.words) ? payload.words : [];
-      for (const item of list) {
-        if (!item || !item.word) continue;
-        const key = item.word.toLowerCase();
-        if (curatedMap.has(key)) continue;
-        merged.push({
-          word: item.word,
-          meaning: item.meaning || "",
-          suit: SUIT_META[item.suit] ? item.suit : "noun",
-          pos: item.pos || null,
-          gender: item.gender || null,
-          number: item.number || null,
-          tier: Math.min(5, Math.max(1, Number(item.tier) || 3)),
-          pool: item.pool || "starter",
-          note: item.note || SUIT_META[item.suit]?.label || "Spanish",
-          region: item.region || null,
-        });
+      if (Array.isArray(payload.scenes) && payload.scenes.length > 0) {
+        scenesData = payload.scenes;
+        const total = scenesData.reduce((acc, s) => acc + (s.sentences ? s.sentences.length : 0), 0);
+        $("scene-status").textContent = `${scenesData.length} THEMED SCENES · ${total} REAL SPANISH SENTENCES READY`;
+        return;
       }
-      wordBank = merged;
     } catch (err) {
-      console.warn("Using built-in words.js lexicon (data/words.json unavailable):", err);
-      wordBank = ALL_WORDS.slice();
+      console.warn("Using built-in fallback scenes (data/scenes.json unavailable):", err);
     }
+    const total = scenesData.reduce((acc, s) => acc + s.sentences.length, 0);
+    $("scene-status").textContent = `${scenesData.length} THEMED SCENES · ${total} SENTENCES READY`;
   }
 
-  async function bootApp() {
-    updateLoaderUI(4, "Loading Spanish lexicon…");
-    await loadWordDatabase();
-    const translator = window.PalabratroTranslator;
-    if (translator) {
-      await translator.init(({ pct, label }) => { updateLoaderUI(pct, label, false); });
+  function getNodeScene(nodeIndex) {
+    const scale = DIFF_MODES[state ? state.difficulty : selectedDiff].targetScale;
+    const baseLen = scenesData.length;
+    if (nodeIndex < baseLen) {
+      const s = scenesData[nodeIndex];
+      return { ...s, target: Math.round((s.target * scale) / 10) * 10 };
     }
-    const aiOnline = translator && translator.isReady();
-    const usableCount = aiOnline ? wordBank.length : wordBank.filter((w) => w.meaning && w.meaning.trim()).length;
-    updateLoaderUI(100, aiOnline ? `Neural MT online · ${usableCount.toLocaleString()} words ready` : `Offline engine · ${usableCount.toLocaleString()} words ready`, true);
-    bootReady = true;
-    const startBtn = $("btn-start");
-    startBtn.disabled = false;
-    startBtn.textContent = "JACK IN";
+    const extra = nodeIndex - baseLen + 1;
+    const s = scenesData[nodeIndex % baseLen];
+    const lastTarget = scenesData[baseLen - 1].target * scale;
+    const target = Math.round((lastTarget * Math.pow(1.5, extra)) / 50) * 50;
+    const boss = BOSS_ROTATION[(extra - 1) % BOSS_ROTATION.length];
+    return {
+      ...s,
+      nodeName: `OVERCLOCK-0${extra}`,
+      target,
+      reward: 12 + extra * 2,
+      bossRule: boss.bossRule,
+      bossLabel: boss.bossLabel,
+    };
   }
 
-  async function ensureCardMeaning(card) {
-    if (card.meaning && card.meaning.trim()) return card.meaning;
-    const translator = window.PalabratroTranslator;
-    if (!translator || !translator.isReady()) { card.meaning = card.word; return card.meaning; }
-    const raw = await translator.translate(card.word, card.word);
-    const cleaned = raw.replace(/[.!?¡¿]+$/g, "").trim().toLowerCase();
-    card.meaning = cleaned || card.word;
-    return card.meaning;
-  }
-
-  async function warmDeckMeanings(myRunId) {
-    const translator = window.PalabratroTranslator;
-    if (!translator || !translator.isReady() || !state) return;
-    const queue = [...state.hand, ...state.deck.filter((c) => !state.hand.some((h) => h.uid === c.uid))];
-    for (const card of queue) {
-      if (myRunId !== runCounter || !state) return;
-      if (!card.meaning) { await ensureCardMeaning(card); await new Promise((r) => setTimeout(r, 15)); }
-    }
-  }
-
-  function sampleRunDeck(diffId) {
-    const maxTier = DIFF_MODES[diffId].maxTier;
-    const aiOnline = window.PalabratroTranslator && window.PalabratroTranslator.isReady();
-    const eligible = wordBank.filter((w) => aiOnline || (w.meaning && w.meaning.trim()));
-    const deck = [];
-    const used = new Set();
-
-    function pickForSuit(suit, count) {
-      const inTier = shuffle(eligible.filter((w) => w.suit === suit && w.tier <= maxTier && !used.has(w.word)));
-      const curated = inTier.filter((w) => w.meaning && w.meaning.trim());
-      const bulk = inTier.filter((w) => !w.meaning || !w.meaning.trim());
-      const picked = [];
-      const wantCurated = suit === "slang" ? count : Math.min(curated.length, Math.ceil(count * 0.35));
-      for (const w of curated.slice(0, wantCurated)) { picked.push(w); used.add(w.word); }
-      for (const w of bulk) { if (picked.length >= count) break; picked.push(w); used.add(w.word); }
-      for (const w of curated) { if (picked.length >= count) break; if (!used.has(w.word)) { picked.push(w); used.add(w.word); } }
-      if (picked.length < count) {
-        const overflow = eligible.filter((w) => w.suit === suit && !used.has(w.word)).sort((a, b) => a.tier - b.tier);
-        for (const w of overflow) { if (picked.length >= count) break; picked.push(w); used.add(w.word); }
-      }
-      for (const w of picked) deck.push(makeCard(w));
-    }
-
-    pickForSuit("noun", 10);
-    pickForSuit("verb", 10);
-    pickForSuit("adj", 10);
-    pickForSuit("slang", 10);
-    return deck;
-  }
-
-  // === AUTOMATIC SPANISH MORPHOLOGY FOR BLUEPRINT SLOTS ===
-  function guessNumber(card) {
-    if (card.number) return card.number;
-    const w = card.word.toLowerCase();
-    if (w.length <= 3 || SINGULAR_S_WORDS.has(w)) return "s";
-    if (w.endsWith("s") && /(as|os|es)$/.test(w)) return "p";
-    return "s";
-  }
-
-  function guessGender(card) {
-    if (card.gender) return card.gender;
-    const w = card.word.toLowerCase();
-    if (/(a|as|ión|iones|dad|dades|tad|tades|tud|tudes|umbre|umbres)$/.test(w)) return "f";
-    return "m";
-  }
-
-  function getArticleEs(kind, card) {
-    if (!kind) return "";
-    const g = guessGender(card);
-    const n = guessNumber(card);
-    const w = card.word.toLowerCase();
-    const useMascSing = g === "f" && n === "s" && STRESSED_A_FEM.has(w);
-    if (kind === "def") {
-      if (n === "p") return g === "f" ? "las" : "los";
-      return (g === "f" && !useMascSing) ? "la" : "el";
-    }
-    if (kind === "indef") {
-      if (n === "p") return g === "f" ? "unas" : "unos";
-      return (g === "f" && !useMascSing) ? "una" : "un";
-    }
-    return "";
-  }
-
-  function getArticleEn(kind, card) {
-    if (!kind) return "";
-    if (kind === "def") return "the";
-    if (kind === "indef") {
-      if (guessNumber(card) === "p") return "some";
-      const m = (card.meaning || card.word).toLowerCase();
-      return /^[aeiou]/.test(m) ? "an" : "a";
-    }
-    return "";
-  }
-
-  function inflectAdj(card, gender, number) {
-    if (card.word.includes(" ")) return card.word;
-    let w = gender === "f" && card.fem ? card.fem : card.word;
-    const lower = w.toLowerCase();
-    if (gender === "f" && !card.fem && lower.endsWith("o") && lower.length > 2) w = w.slice(0, -1) + "a";
-    if (number === "p" && !w.toLowerCase().endsWith("s")) w = /[aeiouáéíóú]$/i.test(w) ? `${w}s` : `${w}es`;
-    return w;
-  }
-
-  function conjugateVerb(card, form) {
-    if (!form || form === "inf") return card.word;
-    const w = card.word.toLowerCase();
-    if (card.conj && card.conj[form]) return card.conj[form];
-    if (IRREG_CONJ[w] && IRREG_CONJ[w][form]) return IRREG_CONJ[w][form];
-    if (form === "el" && card.pres3) return card.pres3;
-    if (w.length <= 3) return card.word;
-    const stem = w.slice(0, -2);
-    if (w.endsWith("ar")) {
-      if (form === "yo") return stem + "o";
-      if (form === "tu") return stem + "as";
-      if (form === "el") return stem + "a";
-      if (form === "nos") return stem + "amos";
-      if (form === "ellos") return stem + "an";
-    } else if (w.endsWith("er")) {
-      if (form === "yo") return stem + "o";
-      if (form === "tu") return stem + "es";
-      if (form === "el") return stem + "e";
-      if (form === "nos") return stem + "emos";
-      if (form === "ellos") return stem + "en";
-    } else if (w.endsWith("ir")) {
-      if (form === "yo") return stem + "o";
-      if (form === "tu") return stem + "es";
-      if (form === "el") return stem + "e";
-      if (form === "nos") return stem + "imos";
-      if (form === "ellos") return stem + "en";
-    }
-    return card.word;
-  }
-
-  // === BLUEPRINT SLOT ENGINE ===
-  function getTemplateSlots(tpl) {
-    return tpl.parts.filter((p) => typeof p.slot === "number");
-  }
-
-  function cardFitsSlot(card, slotPart) {
-    if (slotPart.type === "any") return true;
-    if (slotPart.type === "slang") return card.suit === "slang";
-    if (card.suit === slotPart.type) return true;
-    if (card.suit === "slang" && getPos(card) === slotPart.type) return true;
-    return false;
-  }
-
-  function canHandFillTemplate(hand, tpl) {
-    const slots = getTemplateSlots(tpl);
-    const used = new Set();
-    function solve(i) {
-      if (i >= slots.length) return true;
-      for (const c of hand) {
-        if (used.has(c.uid)) continue;
-        if (cardFitsSlot(c, slots[i])) {
-          used.add(c.uid);
-          if (solve(i + 1)) return true;
-          used.delete(c.uid);
+  // Collect all unique vocab words in a scene (for distractors, mods, and study log)
+  function getSceneVocab(scene) {
+    const map = new Map();
+    for (const sent of scene.sentences) {
+      for (const b of sent.blanks) {
+        const key = norm(b.word);
+        if (!map.has(key)) {
+          map.set(key, {
+            word: b.word,
+            meaning: b.meaning,
+            suit: b.suit,
+            tier: b.tier,
+            note: `${scene.name} · ${SUIT_META[b.suit]?.label || "Word"}`,
+          });
         }
       }
-      return false;
     }
-    return solve(0);
+    return Array.from(map.values());
   }
 
-  function getFillableTemplates(hand) {
-    const list = SENTENCE_TEMPLATES.filter((t) => canHandFillTemplate(hand, t));
-    return list.length ? list : [SENTENCE_TEMPLATES[0]];
+  function getAllVocabAcrossScenes() {
+    const map = new Map();
+    for (const sc of scenesData) {
+      for (const item of getSceneVocab(sc)) {
+        const k = norm(item.word);
+        if (!map.has(k)) map.set(k, item);
+      }
+    }
+    return Array.from(map.values());
   }
 
-  function pickFreshTemplate(avoidId = null) {
-    const fillable = getFillableTemplates(state.hand);
-    const pool = fillable.length > 1 && avoidId ? fillable.filter((t) => t.id !== avoidId) : fillable;
-    const tpl = pool[Math.floor(Math.random() * pool.length)];
-    state.template = tpl;
-    state.slotAssignments = new Array(getTemplateSlots(tpl).length).fill(null);
+  function makeHandCard(def) {
+    const key = norm(def.word);
+    return {
+      ...def,
+      uid: uidCounter++,
+      mod: state.wordMods[key] || null,
+    };
+  }
+
+  // === DEAL A REAL SENTENCE + SOLVABLE 8-CARD HAND ===
+  function dealNextSentence(avoidId = null) {
+    const scene = state.scene;
+    let pool = scene.sentences.filter((s) => !state.usedSentenceIds.has(s.id));
+    if (pool.length === 0) {
+      state.usedSentenceIds.clear();
+      pool = scene.sentences.slice();
+    }
+    if (pool.length > 1 && avoidId) {
+      pool = pool.filter((s) => s.id !== avoidId);
+    }
+
+    const sentence = pool[Math.floor(Math.random() * pool.length)];
+    state.usedSentenceIds.add(sentence.id);
+    state.sentence = sentence;
+    state.slotAssignments = new Array(sentence.blanks.length).fill(null);
+    state.flairUids = [];
     state.activeSlot = 0;
-    state.discardSelected = new Set();
-  }
+    state.sentenceDecrypted = false;
+    state.peekMode = false;
 
-  function swapTemplate() {
-    const fillable = getFillableTemplates(state.hand);
-    if (fillable.length <= 1) { showToast("No other blueprints match this hand"); return; }
-    const curIdx = fillable.findIndex((t) => t.id === state.template.id);
-    const nextTpl = fillable[(curIdx + 1) % fillable.length];
-    state.template = nextTpl;
-    state.slotAssignments = new Array(getTemplateSlots(nextTpl).length).fill(null);
-    state.activeSlot = 0;
-    state.discardSelected = new Set();
-    sfx.swap();
-    renderHand();
-    renderPreview(false);
-    showToast(`${nextTpl.name} (${getTemplateSlots(nextTpl).length} slots)`);
-  }
-
-  function getSlottedCards(overrideMap = null) {
-    return state.slotAssignments.map((uid) => {
-      if (!uid) return null;
-      if (overrideMap && overrideMap.has(uid)) return overrideMap.get(uid);
-      return state.hand.find((c) => c.uid === uid) || null;
-    });
-  }
-
-  function renderBlueprintPhrase(tpl, slottedCards) {
-    const esTokens = [];
-    const enTokens = [];
-    const slotDisplay = [];
-
-    for (const part of tpl.parts) {
-      if (typeof part.slot !== "number") {
-        esTokens.push({ text: part.es, punct: Boolean(part.punct), punctLeft: Boolean(part.punctLeft) });
-        enTokens.push({ text: part.en, punct: Boolean(part.punct), punctLeft: Boolean(part.punctLeft) });
-        continue;
-      }
-
-      const idx = part.slot;
-      const card = slottedCards[idx];
-      if (!card) {
-        slotDisplay[idx] = null;
-        continue;
-      }
-
-      let esText = card.word;
-      let enText = card.meaning || card.word;
-
-      if (part.type === "noun" || (part.type === "any" && getPos(card) === "noun")) {
-        const artEs = getArticleEs(part.art, card);
-        const artEn = getArticleEn(part.art, card);
-        esText = artEs ? `${artEs} ${card.word}` : card.word;
-        enText = artEn ? `${artEn} ${enText}` : enText;
-      } else if (part.type === "verb") {
-        let conjForm = part.conj || "inf";
-        if (conjForm === "el" && typeof part.ref === "number" && slottedCards[part.ref]) {
-          conjForm = guessNumber(slottedCards[part.ref]) === "p" ? "ellos" : "el";
-        }
-        esText = conjugateVerb(card, conjForm);
-        if (conjForm !== "inf") {
-          const base = enText.replace(/^to\s+/i, "");
-          enText = conjForm === "el" && card.en3 ? card.en3 : base;
-        }
-      } else if (part.type === "adj") {
-        let g = part.gender || "m";
-        let n = part.num || "s";
-        if (typeof part.ref === "number" && slottedCards[part.ref]) {
-          g = guessGender(slottedCards[part.ref]);
-          n = guessNumber(slottedCards[part.ref]);
-        }
-        esText = inflectAdj(card, g, n);
-      }
-
-      slotDisplay[idx] = esText;
-      esTokens.push({ text: esText, punct: false, slotIdx: idx });
-      enTokens.push({ text: enText, punct: false, slotIdx: idx, isAdj: part.type === "adj", ref: part.ref });
+    // 1. Always include the exact answer cards needed for every blank
+    const hand = [];
+    const usedWords = new Set();
+    for (const b of sentence.blanks) {
+      hand.push(makeHandCard({
+        word: b.word,
+        meaning: b.meaning,
+        suit: b.suit,
+        tier: b.tier,
+        note: `${scene.name} · ${SUIT_META[b.suit]?.label || "Word"}`,
+      }));
+      usedWords.add(norm(b.word));
     }
 
-    let esStr = "";
-    for (let i = 0; i < esTokens.length; i++) {
-      const piece = esTokens[i].text;
-      if (i > 0 && !esTokens[i].punct) {
-        if (esStr.endsWith(" de") && piece.startsWith("el ")) {
-          esStr = esStr.slice(0, -3) + " del " + piece.slice(3);
-          continue;
-        }
-        if (esStr.endsWith(" a") && piece.startsWith("el ")) {
-          esStr = esStr.slice(0, -2) + " al " + piece.slice(3);
-          continue;
-        }
-        if (esTokens[i].punctLeft || esStr.endsWith("¡") || esStr.endsWith("¿")) {
-          esStr += piece;
-        } else {
-          esStr += " " + piece;
-        }
+    // 2. Include 2 Regional Modismos from the player's Modismo pouch (for Street Flair & poker combos)
+    const modismoPicks = shuffle(state.modismos).slice(0, 2);
+    for (const m of modismoPicks) {
+      if (hand.length < MAX_HAND_SIZE) {
+        hand.push(makeHandCard(m));
+        usedWords.add(norm(m.word));
+      }
+    }
+
+    // 3. Fill remaining hand slots with themed same-scene distractors (preferring suits that appear in the blanks!)
+    const sceneVocab = shuffle(getSceneVocab(scene).filter((v) => !usedWords.has(norm(v.word))));
+    const blankSuits = new Set(sentence.blanks.map((b) => b.suit));
+    const prioritized = [
+      ...sceneVocab.filter((v) => blankSuits.has(v.suit)),
+      ...sceneVocab.filter((v) => !blankSuits.has(v.suit)),
+    ];
+
+    for (const v of prioritized) {
+      if (hand.length >= MAX_HAND_SIZE) break;
+      hand.push(makeHandCard(v));
+      usedWords.add(norm(v.word));
+    }
+
+    // 4. Safety top-up from other scenes if a scene is small
+    if (hand.length < MAX_HAND_SIZE) {
+      const extra = shuffle(getAllVocabAcrossScenes().filter((v) => !usedWords.has(norm(v.word))));
+      for (const v of extra) {
+        if (hand.length >= MAX_HAND_SIZE) break;
+        hand.push(makeHandCard(v));
+        usedWords.add(norm(v.word));
+      }
+    }
+
+    state.hand = hand;
+    sortHand(state.sortMode, false);
+  }
+
+  // === SENTENCE COMPOSITION & POKER SCORING ===
+  function getSlottedCards() {
+    return state.slotAssignments.map((uid) => (uid ? state.hand.find((c) => c.uid === uid) || null : null));
+  }
+
+  function getFlairCards() {
+    return state.flairUids.map((uid) => state.hand.find((c) => c.uid === uid)).filter(Boolean);
+  }
+
+  function buildPlayedSentence(sentence, slottedCards, flairCards) {
+    const blankByToken = new Map();
+    sentence.blanks.forEach((b, idx) => blankByToken.set(b.tokenIndex, { blank: b, idx }));
+
+    const parts = [];
+    for (let i = 0; i < sentence.tokens.length; i++) {
+      const tok = sentence.tokens[i];
+      if (!blankByToken.has(i)) {
+        parts.push(tok);
       } else {
-        esStr += piece;
+        const { idx } = blankByToken.get(i);
+        const card = slottedCards[idx];
+        const { lead, trail } = splitTokenPunct(tok);
+        let wordText = card ? card.word : "___";
+        if (i === 0 && wordText.length > 0 && wordText !== "___") {
+          wordText = wordText.charAt(0).toUpperCase() + wordText.slice(1);
+        }
+        parts.push(`${lead}${wordText}${trail}`);
       }
     }
 
-    const enArr = enTokens.slice();
-    for (let i = 0; i < enArr.length - 1; i++) {
-      const a = enArr[i], b = enArr[i + 1];
-      if (typeof a.slotIdx === "number" && b.isAdj && b.ref === a.slotIdx) {
-        const m = a.text.match(/^(the|a|an|some)\s+(.+)$/i);
-        enArr[i] = m ? { ...a, text: `${m[1]} ${b.text} ${m[2]}` } : { ...a, text: `${b.text} ${a.text}` };
-        enArr.splice(i + 1, 1);
-      }
+    let es = parts.join(" ");
+    if (flairCards.length > 0) {
+      const flairTxt = flairCards.map((c) => `¡${c.word}!`).join(" ");
+      es = `${es} ${flairTxt}`;
     }
-    let enStr = "";
-    for (let i = 0; i < enArr.length; i++) {
-      const piece = enArr[i].text;
-      if (i > 0 && !enArr[i].punct && !enArr[i].punctLeft) enStr += " " + piece;
-      else enStr += piece;
-    }
-
-    return { es: capitalize(esStr.trim()), en: capitalize(enStr.trim()), slotDisplay };
+    return es;
   }
 
-  // === POKER + BLUEPRINT + REGIONAL SCORING ===
   function evaluatePoker(cards, bossRule) {
     const n = cards.length;
-    if (n === 0) return { name: "FILL THE BLUEPRINT", key: "none", baseChips: 0, baseMult: 0, usedWild: false, allSlang: false };
+    if (n === 0) return { name: "COMPLETE THE SENTENCE", key: "none", baseChips: 0, baseMult: 0, usedWild: false, allSlang: false };
 
     const countsMap = {};
     for (const c of cards) countsMap[c.tier] = (countsMap[c.tier] || 0) + 1;
@@ -590,15 +364,24 @@
     return { name, key, baseChips, baseMult, usedWild, allSlang };
   }
 
-  function calculateHandScore(tpl, slottedCards, bossRule) {
-    const filledCards = slottedCards.filter(Boolean);
-    const totalSlots = getTemplateSlots(tpl).length;
-    const isComplete = filledCards.length === totalSlots && totalSlots > 0;
-    const evalRes = evaluatePoker(filledCards, bossRule);
-    const phrase = renderBlueprintPhrase(tpl, slottedCards);
+  function calculateHandScore(sentence, slottedCards, flairCards, bossRule, revealFit = false) {
+    const filledBlanks = slottedCards.filter(Boolean);
+    const totalBlanks = sentence.blanks.length;
+    const isComplete = filledBlanks.length === totalBlanks && totalBlanks > 0;
+    const allPlayed = [...filledBlanks, ...flairCards];
+    const evalRes = evaluatePoker(allPlayed, bossRule);
+    const playedEs = buildPlayedSentence(sentence, slottedCards, flairCards);
 
-    if (filledCards.length === 0) {
-      return { evalRes, isComplete, phrase, chips: 0, mult: 0, glassFactor: 1, tags: [], regionalBonus: null, filledCards };
+    let exactCount = 0;
+    if (isComplete) {
+      sentence.blanks.forEach((b, i) => {
+        if (slottedCards[i] && norm(slottedCards[i].word) === norm(b.word)) exactCount++;
+      });
+    }
+    const isExactFit = isComplete && exactCount === totalBlanks;
+
+    if (allPlayed.length === 0) {
+      return { evalRes, isComplete, isExactFit, exactCount, playedEs, chips: 0, mult: 0, glassFactor: 1, tags: [], regionalBonus: null, allPlayed };
     }
 
     let chips = evalRes.baseChips;
@@ -608,23 +391,35 @@
 
     if (evalRes.usedWild) tags.push({ text: "WILD FLUSH", cls: "gold" });
 
+    // During preview (revealFit = false), don't spoil whether exact words match—show base Oración bonus!
+    // Once EXECUTE is pressed (revealFit = true), award full EXACT FIT bonus!
     if (isComplete) {
-      const bpChips = totalSlots === 5 ? 70 : totalSlots === 4 ? 50 : 35;
-      const bpMult  = totalSlots === 5 ? 4  : totalSlots === 4 ? 3  : 2;
-      chips += bpChips;
-      mult += bpMult;
-      tags.push({ text: `ORACIÓN +${bpChips}/+${bpMult}`, cls: "" });
-      if (hasImplant("sintax_mod")) {
-        chips += 40;
-        mult += 2;
-        tags.push({ text: "CORTEX +40/+2", cls: "gold" });
+      if (revealFit && isExactFit) {
+        chips += 55;
+        mult += 3;
+        tags.push({ text: "EXACT FIT +55/+3", cls: "" });
+        if (hasImplant("sintax_mod")) {
+          chips += 45;
+          mult += 2;
+          tags.push({ text: "CORTEX +45/+2", cls: "gold" });
+        }
+      } else if (revealFit) {
+        const partChips = 15 + exactCount * 10;
+        chips += partChips;
+        mult += 1;
+        tags.push({ text: `PARTIAL FIT +${partChips}/+1`, cls: "cyan" });
+      } else {
+        chips += 15;
+        mult += 1;
+        tags.push({ text: "ORACIÓN (+EXACT BONUS ON EXEC)", cls: "cyan" });
       }
     }
 
+    // Regional Vibe Bonus (from Modismos)
     let regionalBonus = null;
     if (bossRule !== "no_slang") {
       const regCounts = {};
-      for (const c of filledCards) if (c.suit === "slang" && c.region) regCounts[c.region] = (regCounts[c.region] || 0) + 1;
+      for (const c of allPlayed) if (c.suit === "slang" && c.region) regCounts[c.region] = (regCounts[c.region] || 0) + 1;
       let bestReg = null, bestCount = 0;
       for (const [reg, cnt] of Object.entries(regCounts)) if (cnt >= 2 && cnt > bestCount) { bestReg = reg; bestCount = cnt; }
       if (bestReg) {
@@ -640,7 +435,7 @@
       tags.push({ text: "ECHO +4M", cls: "gold" });
     }
 
-    for (const c of filledCards) {
+    for (const c of allPlayed) {
       let cardChips = TIER_CHIPS[c.tier] || 10;
       if (bossRule === "heavy_filter" && c.tier <= 2) cardChips = Math.floor(cardChips / 2);
       chips += cardChips;
@@ -648,7 +443,7 @@
       if (c.suit === "verb" && hasImplant("verb_drive")) chips += 24;
       if (c.suit === "noun" && hasImplant("noun_cache")) { chips += 20; mult += 1; }
       if (c.suit === "adj" && hasImplant("adj_prism")) mult += 2;
-      if (c.tier >= 4 && hasImplant("hard_mode")) chips += 32;
+      if (c.tier >= 3 && hasImplant("hard_mode")) chips += 26;
       if (c.tier <= 2 && hasImplant("easy_burst")) mult += 3;
       if (c.mod === "holo") chips += 35;
       if (c.mod === "neon") mult += 4;
@@ -656,123 +451,183 @@
     }
 
     if (glassFactor > 1) tags.push({ text: `GLASS ×${glassFactor.toFixed(2).replace(/\.00$/, "")}`, cls: "gold" });
-    return { evalRes, isComplete, phrase, chips, mult, glassFactor, tags, regionalBonus, filledCards };
-  }
-
-  // === SMART BALANCED DEALER ===
-  function drawCardMatching(predicate) {
-    let idx = state.drawPile.findIndex(predicate);
-    if (idx === -1 && state.discardPile.length > 0) {
-      state.drawPile = shuffle([...state.discardPile, ...state.drawPile]);
-      state.discardPile = [];
-      idx = state.drawPile.findIndex(predicate);
-    }
-    return idx !== -1 ? state.drawPile.splice(idx, 1)[0] : null;
-  }
-
-  function drawToFull() {
-    const mins = { noun: 2, verb: 2, adj: 2 };
-    for (const suit of ["noun", "verb", "adj"]) {
-      while (state.hand.length < MAX_HAND_SIZE && state.hand.filter((c) => c.suit === suit).length < mins[suit]) {
-        const card = drawCardMatching((c) => c.suit === suit);
-        if (!card) break;
-        state.hand.push(card);
-      }
-    }
-    while (state.hand.length < MAX_HAND_SIZE) {
-      if (state.drawPile.length === 0) {
-        if (state.discardPile.length === 0) break;
-        state.drawPile = shuffle(state.discardPile);
-        state.discardPile = [];
-      }
-      const next = state.drawPile.pop();
-      if (!next) break;
-      state.hand.push(next);
-    }
+    return { evalRes, isComplete, isExactFit, exactCount, playedEs, chips, mult, glassFactor, tags, regionalBonus, allPlayed };
   }
 
   // === RUN / NODE FLOW ===
   function startNewRun() {
-    if (!bootReady) return;
-    ensureAudio(); sfx.execute();
-    uidCounter = 1; runCounter++;
-    const deck = sampleRunDeck(selectedDiff);
+    ensureAudio();
+    sfx.execute();
+    uidCounter = 1;
+
     state = {
       difficulty: selectedDiff,
-      deck,
-      drawPile: [],
-      hand: [],
-      discardPile: [],
-      template: SENTENCE_TEMPLATES[0],
-      slotAssignments: [],
-      activeSlot: 0,
-      discardSelected: new Set(),
+      modismos: ALL_MODISMOS.filter((m) => m.pool === "starter").map((m) => ({ ...m })),
+      wordMods: {},             // norm(word) -> "holo" | "neon" | "glass"
+      decryptedNodeWords: new Set(), // stays revealed on cards for the current node
+      studyLog: new Map(),      // norm(word) -> { word, meaning, suit, tier, note, region }
       implants: [],
-      credits: 4,
+      credits: 6,               // Start with ₵6 so players can immediately try Paid Decrypt!
       nodeIndex: 0,
+      scene: null,
+      sentence: null,
+      usedSentenceIds: new Set(),
+      hand: [],
+      slotAssignments: [],
+      flairUids: [],
+      activeSlot: 0,
+      sentenceDecrypted: false,
+      peekMode: false,
+      freePeekUsedThisNode: false,
       nodeScore: 0,
       totalScore: 0,
       handsLeft: 4,
       discardsLeft: 3,
-      seenWords: new Set(),
       correctCount: 0,
       decodedCount: 0,
+      peeksBought: 0,
       sortMode: "suit",
       endless: false,
     };
+
     $("title-screen").classList.remove("active");
     $("end-overlay").classList.add("hidden");
     $("game-screen").classList.add("active");
     startNode(0);
-    warmDeckMeanings(runCounter);
   }
 
   function startNode(idx) {
     state.nodeIndex = idx;
+    state.scene = getNodeScene(idx);
     state.nodeScore = 0;
     state.handsLeft = 4;
     state.discardsLeft = 3 + (hasImplant("extra_disc") ? 1 : 0);
-    state.drawPile = shuffle(state.deck);
-    state.discardPile = [];
-    state.hand = [];
-    drawToFull();
-    sortHand(state.sortMode, false);
-    pickFreshTemplate();
+    state.usedSentenceIds = new Set();
+    state.decryptedNodeWords = new Set();
+    state.freePeekUsedThisNode = false;
+    dealNextSentence();
     animateDeal = true;
     renderGame();
     animateDeal = false;
-    const cfg = getNodeConfig(idx);
-    if (cfg.bossRule !== "none") showToast(cfg.bossLabel);
+    if (state.scene.bossRule !== "none") showToast(state.scene.bossLabel);
+    else showToast(`SCENE: ${state.scene.name}`);
   }
 
   function sortHand(mode, playSound = true) {
     state.sortMode = mode;
     if (playSound) sfx.select();
     state.hand.sort((a, b) => {
-      if (mode === "suit") { const diff = SUIT_META[a.suit].order - SUIT_META[b.suit].order; return diff !== 0 ? diff : a.tier - b.tier; }
-      const diff = a.tier - b.tier; return diff !== 0 ? diff : SUIT_META[a.suit].order - SUIT_META[b.suit].order;
+      if (mode === "suit") {
+        const diff = SUIT_META[a.suit].order - SUIT_META[b.suit].order;
+        return diff !== 0 ? diff : a.tier - b.tier;
+      }
+      const diff = a.tier - b.tier;
+      return diff !== 0 ? diff : SUIT_META[a.suit].order - SUIT_META[b.suit].order;
     });
     renderHand();
   }
 
+  function logLearnedWord(card) {
+    const key = norm(card.word);
+    if (!state.studyLog.has(key)) {
+      state.studyLog.set(key, {
+        word: card.word,
+        meaning: card.meaning,
+        suit: card.suit,
+        tier: card.tier,
+        note: card.note || SUIT_META[card.suit]?.label || "Spanish",
+        region: card.region || null,
+      });
+    }
+  }
+
+  // === PAID DECRYPT MECHANICS (₵1 CARD PEEK / ₵2 SENTENCE DECRYPT) ===
+  function getCardPeekCost() {
+    if (hasImplant("free_peek") && !state.freePeekUsedThisNode) return 0;
+    return CARD_PEEK_COST;
+  }
+
+  function togglePeekMode() {
+    const cost = getCardPeekCost();
+    if (!state.peekMode && state.credits < cost) {
+      sfx.wrong();
+      showToast(`Need ₵${cost} to peek a word`);
+      return;
+    }
+    const anyHidden = state.hand.some((c) => !state.decryptedNodeWords.has(norm(c.word)));
+    if (!state.peekMode && !anyHidden) {
+      showToast("All cards in this hand are already decrypted!");
+      return;
+    }
+    state.peekMode = !state.peekMode;
+    sfx.select();
+    renderHand();
+    renderPreview(false);
+  }
+
+  function decryptSingleCard(card) {
+    const key = norm(card.word);
+    if (state.decryptedNodeWords.has(key)) {
+      showToast(`"${card.word}" = ${card.meaning}`);
+      state.peekMode = false;
+      renderHand();
+      renderPreview(false);
+      return;
+    }
+    const cost = getCardPeekCost();
+    if (state.credits < cost) {
+      sfx.wrong();
+      showToast(`Need ₵${cost} to decrypt`);
+      state.peekMode = false;
+      renderHand();
+      renderPreview(false);
+      return;
+    }
+    if (cost === 0) state.freePeekUsedThisNode = true;
+    else state.credits -= cost;
+    state.peeksBought++;
+    state.decryptedNodeWords.add(key);
+    logLearnedWord(card);
+    state.peekMode = false;
+    sfx.decrypt();
+    showToast(`DECRYPTED: ${card.word} → "${card.meaning}"`);
+    renderGame();
+  }
+
+  function decryptFullSentence() {
+    if (state.sentenceDecrypted) return;
+    if (state.credits < SENTENCE_PEEK_COST) {
+      sfx.wrong();
+      showToast(`Need ₵${SENTENCE_PEEK_COST} to decrypt full sentence`);
+      return;
+    }
+    state.credits -= SENTENCE_PEEK_COST;
+    state.peeksBought++;
+    state.sentenceDecrypted = true;
+    state.peekMode = false;
+    sfx.decrypt();
+    showToast("Sentence decrypted! Match the blanks for EXACT FIT.");
+    renderGame();
+  }
+
   // === RENDERING ===
   function renderGame() {
-    const cfg = getNodeConfig(state.nodeIndex);
-    const totalLabel = state.endless ? `${state.nodeIndex + 1}` : `${state.nodeIndex + 1}/${BASE_NODES.length}`;
+    const sc = state.scene;
+    const totalLabel = state.endless ? `${state.nodeIndex + 1}` : `${state.nodeIndex + 1}/${scenesData.length}`;
     $("hud-node").textContent = `NODE ${totalLabel}`;
-    $("hud-node-name").textContent = cfg.name;
+    $("hud-node-name").textContent = sc.nodeName;
+    $("hud-scene-name").textContent = sc.name;
+
     const bossEl = $("hud-boss-badge");
-    if (cfg.bossRule !== "none") { bossEl.textContent = cfg.bossLabel; bossEl.classList.remove("hidden"); }
-    else { bossEl.classList.add("hidden"); }
+    if (sc.bossRule !== "none") { bossEl.textContent = sc.bossLabel; bossEl.classList.remove("hidden"); }
+    else bossEl.classList.add("hidden");
 
     $("hud-credits").textContent = state.credits;
     $("hud-score-text").textContent = state.nodeScore.toLocaleString();
-    $("hud-target-text").textContent = cfg.target.toLocaleString();
+    $("hud-target-text").textContent = sc.target.toLocaleString();
     $("hud-hands").textContent = state.handsLeft;
     $("hud-discards").textContent = state.discardsLeft;
-    $("hud-hp-fill").style.width = `${Math.min(100, Math.round((state.nodeScore / cfg.target) * 100))}%`;
-    $("deck-count").textContent = state.drawPile.length;
-    $("discard-count").textContent = state.discardPile.length;
+    $("hud-hp-fill").style.width = `${Math.min(100, Math.round((state.nodeScore / sc.target) * 100))}%`;
 
     const impBar = $("implants-bar");
     impBar.innerHTML = "";
@@ -797,37 +652,45 @@
   function renderHand() {
     const grid = $("hand-grid");
     grid.innerHTML = "";
-    const slots = getTemplateSlots(state.template);
-    const openSlots = slots.filter((_, i) => state.slotAssignments[i] === null);
+    const blanks = state.sentence.blanks;
+    const openSuits = new Set(blanks.filter((_, i) => state.slotAssignments[i] === null).map((b) => b.suit));
+    const canAddFlair = state.flairUids.length < MAX_FLAIR;
 
     state.hand.forEach((card, idx) => {
       const slotIdx = state.slotAssignments.indexOf(card.uid);
+      const flairIdx = state.flairUids.indexOf(card.uid);
       const isSlotted = slotIdx !== -1;
-      const isDiscardPick = state.discardSelected.has(card.uid);
+      const isFlair = flairIdx !== -1;
+      const isDecrypted = state.decryptedNodeWords.has(norm(card.word));
       const meta = SUIT_META[card.suit];
-      const fitsAnyOpen = openSlots.some((sp) => cardFitsSlot(card, sp));
+
+      const usableNow =
+        (card.suit === "slang" && canAddFlair) ||
+        (card.suit !== "slang" && openSuits.has(card.suit));
 
       const el = document.createElement("button");
       el.type = "button";
       el.className = "card";
       if (animateDeal) { el.classList.add("deal-in"); el.style.animationDelay = `${idx * 36}ms`; }
-      if (isSlotted) el.classList.add("selected");
-      else if (isDiscardPick) el.classList.add("discard-pick");
-      else if (openSlots.length > 0 && !fitsAnyOpen && state.discardSelected.size === 0) el.classList.add("dimmed");
+      if (isSlotted || isFlair) el.classList.add("selected");
+      else if (state.peekMode && !isDecrypted) el.classList.add("peek-target");
+      else if (!state.peekMode && !usableNow) el.classList.add("dimmed");
       if (card.mod) el.classList.add(`mod-${card.mod}`);
       el.dataset.suit = card.suit;
 
       let orderBadge = "";
       if (isSlotted) orderBadge = `<span class="card-order">${slotIdx + 1}</span>`;
-      else if (isDiscardPick) orderBadge = `<span class="card-order disc">✕</span>`;
+      else if (isFlair) orderBadge = `<span class="card-order flair">★</span>`;
 
       const modPill = card.mod ? `<span class="card-mod-pill mod-${card.mod}-text">${MOD_META[card.mod].label}</span>` : "";
       let pips = "";
       for (let p = 1; p <= 5; p++) pips += `<span class="tier-pip ${p <= card.tier ? "on" : ""}"></span>`;
 
       const bottomLabel = card.suit === "slang" && card.region && REGION_META[card.region]
-        ? `<span class="region-tag">${REGION_META[card.region].flag} ${card.region} · ${POS_SHORT[card.pos || "noun"] || "NOUN"}</span>`
+        ? `<span class="region-tag">${REGION_META[card.region].flag} ${card.region}</span>`
         : `<span>${meta.short}</span>`;
+
+      const peekTag = isDecrypted ? `<div class="card-peek-en">${card.meaning}</div>` : "";
 
       el.innerHTML = `
         ${orderBadge}
@@ -838,7 +701,10 @@
             <span class="card-rank">T${card.tier}</span>
           </div>
         </div>
-        <div class="card-word">${card.word}</div>
+        <div class="card-mid">
+          <div class="card-word">${card.word}</div>
+          ${peekTag}
+        </div>
         <div class="card-bottom">${modPill}${bottomLabel}</div>
       `;
 
@@ -848,52 +714,78 @@
   }
 
   function renderPreview(animatePop = true) {
-    const cfg = getNodeConfig(state.nodeIndex);
-    const tpl = state.template;
-    const slots = getTemplateSlots(tpl);
+    const sc = state.scene;
+    const sent = state.sentence;
     const slottedCards = getSlottedCards();
-    const calc = calculateHandScore(tpl, slottedCards, cfg.bossRule);
+    const flairCards = getFlairCards();
+    const calc = calculateHandScore(sent, slottedCards, flairCards, sc.bossRule, false);
 
     $("hand-name").textContent = calc.evalRes.name;
-    $("template-tag").textContent = `${tpl.name} · ${slots.length} SLOTS`;
+    $("scene-sub").textContent = `SCENE: ${sc.name} · ${sent.blanks.length} BLANKS`;
     $("hand-chips").textContent = calc.chips;
     $("hand-mult").textContent = calc.glassFactor > 1
       ? `${(calc.mult * calc.glassFactor).toFixed(1).replace(/\.0$/, "")}`
       : `${calc.mult}`;
 
-    if (animatePop && calc.filledCards.length > 0) {
+    if (animatePop && calc.allPlayed.length > 0) {
       popEl($("hand-chips"));
       popEl($("hand-mult"));
     }
 
-    const board = $("template-board");
+    // Decrypted English Sentence Banner
+    const enBanner = $("decrypted-en-banner");
+    if (state.sentenceDecrypted) {
+      enBanner.innerHTML = `<span>EN</span> ${sent.en}`;
+      enBanner.classList.remove("hidden");
+    } else {
+      enBanner.classList.add("hidden");
+    }
+
+    // Sentence Cloze Board (preserving leading/trailing punctuation around blanks)
+    const board = $("sentence-board");
     board.innerHTML = "";
     board.classList.toggle("complete", calc.isComplete);
 
-    for (const part of tpl.parts) {
-      if (typeof part.slot !== "number") {
+    const blankByToken = new Map();
+    sent.blanks.forEach((b, i) => blankByToken.set(b.tokenIndex, { blank: b, idx: i }));
+
+    for (let i = 0; i < sent.tokens.length; i++) {
+      const tok = sent.tokens[i];
+      if (!blankByToken.has(i)) {
         const span = document.createElement("span");
         span.className = "tpl-text";
-        span.textContent = part.es;
+        span.textContent = tok;
         board.appendChild(span);
         continue;
       }
 
-      const idx = part.slot;
+      const { blank, idx } = blankByToken.get(i);
+      const { lead, trail } = splitTokenPunct(tok);
+
+      if (lead) {
+        const lSpan = document.createElement("span");
+        lSpan.className = "tpl-text";
+        lSpan.textContent = lead;
+        board.appendChild(lSpan);
+      }
+
       const card = slottedCards[idx];
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `tpl-slot slot-${part.type}`;
+      btn.className = `tpl-slot slot-${blank.suit}`;
 
       if (card) {
         btn.classList.add("filled", `card-${card.suit}`);
-        btn.textContent = calc.phrase.slotDisplay[idx] || card.word;
-        btn.title = "Tap to remove from slot";
+        let disp = card.word;
+        if (i === 0 && disp.length > 0) disp = disp.charAt(0).toUpperCase() + disp.slice(1);
+        btn.textContent = disp;
+        btn.title = "Tap to remove from blank";
         btn.addEventListener("click", () => clearSlot(idx));
       } else {
         if (state.activeSlot === idx) btn.classList.add("active-target");
-        btn.textContent = part.label;
-        btn.title = `Select slot ${idx + 1} (${part.label})`;
+        const meta = SUIT_META[blank.suit];
+        btn.textContent = `${meta.icon} ${meta.short}`;
+        btn.title = `Target blank ${idx + 1} (${meta.label})`;
         btn.addEventListener("click", () => {
           state.activeSlot = idx;
           sfx.select();
@@ -901,21 +793,55 @@
         });
       }
       board.appendChild(btn);
+
+      if (trail) {
+        const tSpan = document.createElement("span");
+        tSpan.className = "tpl-punct";
+        tSpan.textContent = trail;
+        board.appendChild(tSpan);
+      }
     }
 
-    const hintEl = $("template-hint");
-    if (calc.isComplete) {
-      hintEl.className = "template-hint ok";
-      hintEl.textContent = `✓ ${calc.phrase.es}`;
-    } else if (state.discardSelected.size > 0) {
-      hintEl.className = "template-hint";
-      hintEl.textContent = `${state.discardSelected.size} marked to discard (or tap slots to build)`;
-    } else {
-      const rem = slots.length - calc.filledCards.length;
-      hintEl.className = "template-hint";
-      hintEl.textContent = `Fill ${rem} more slot${rem === 1 ? "" : "s"} — grammar updates automatically`;
+    // Optional Modismo Flair Row
+    const flairRow = $("flair-row");
+    flairRow.innerHTML = `<span class="flair-label">STREET FLAIR (OPTIONAL):</span>`;
+    for (let f = 0; f < MAX_FLAIR; f++) {
+      const fc = flairCards[f];
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = `flair-pill ${fc ? "filled" : ""}`;
+      if (fc) {
+        const flag = fc.region && REGION_META[fc.region] ? `${REGION_META[fc.region].flag} ` : "★ ";
+        pill.textContent = `${flag}¡${fc.word}! ×`;
+        pill.title = "Tap to remove Modismo";
+        pill.addEventListener("click", () => removeFlair(fc.uid));
+      } else {
+        pill.textContent = "+ ★ MODISMO";
+        pill.title = "Tap a gold Modismo card in your hand to add street flair & boost poker rank";
+        pill.addEventListener("click", () => showToast("Tap a gold ★ Modismo card below to attach it!"));
+      }
+      flairRow.appendChild(pill);
     }
 
+    // Paid Decrypt Buttons
+    const peekCost = getCardPeekCost();
+    const peekCardBtn = $("btn-peek-card");
+    const anyHiddenCard = state.hand.some((c) => !state.decryptedNodeWords.has(norm(c.word)));
+    peekCardBtn.innerHTML = peekCost === 0
+      ? `👁 PEEK WORD <strong>FREE</strong>`
+      : `👁 PEEK WORD <strong>₵${peekCost}</strong>`;
+    peekCardBtn.classList.toggle("active", state.peekMode);
+    peekCardBtn.disabled = !state.peekMode && (state.credits < peekCost || !anyHiddenCard);
+
+    const peekSentBtn = $("btn-peek-sentence");
+    peekSentBtn.innerHTML = state.sentenceDecrypted
+      ? `✓ SENTENCE DECRYPTED`
+      : `🔑 DECRYPT SENTENCE <strong>₵${SENTENCE_PEEK_COST}</strong>`;
+    peekSentBtn.disabled = state.sentenceDecrypted || state.credits < SENTENCE_PEEK_COST;
+
+    $("peek-banner").classList.toggle("hidden", !state.peekMode);
+
+    // Tags & Hint
     const tagsEl = $("hand-tags");
     tagsEl.innerHTML = "";
     for (const tag of calc.tags) {
@@ -925,17 +851,47 @@
       tagsEl.appendChild(span);
     }
 
-    $("execute-count").textContent = calc.filledCards.length;
-    $("execute-total").textContent = slots.length;
-    $("btn-execute").disabled = busyMT || !calc.isComplete || state.handsLeft <= 0;
+    const rem = sent.blanks.length - slottedCards.filter(Boolean).length;
+    $("composer-hint").textContent = rem === 0
+      ? "READY TO EXECUTE"
+      : `${rem} BLANK${rem === 1 ? "" : "S"} LEFT`;
 
-    const discardCount = state.discardSelected.size > 0 ? state.discardSelected.size : calc.filledCards.length;
-    $("btn-discard").disabled = busyMT || discardCount === 0 || state.discardsLeft <= 0;
-    $("btn-discard").textContent = discardCount > 0 ? `DISCARD (${discardCount})` : "DISCARD";
+    $("execute-count").textContent = slottedCards.filter(Boolean).length;
+    $("execute-total").textContent = sent.blanks.length;
+    $("btn-execute").disabled = !calc.isComplete || state.handsLeft <= 0;
+
+    const redrawBtn = $("btn-redraw");
+    redrawBtn.disabled = state.discardsLeft <= 0;
+    redrawBtn.textContent = `NEW HAND (${state.discardsLeft})`;
   }
 
   // === CARD & SLOT INTERACTIONS ===
   function handleCardTap(card) {
+    if (state.peekMode) {
+      decryptSingleCard(card);
+      return;
+    }
+
+    // Gold Modismo -> toggles Street Flair slot
+    if (card.suit === "slang") {
+      const fIdx = state.flairUids.indexOf(card.uid);
+      if (fIdx !== -1) {
+        state.flairUids.splice(fIdx, 1);
+        sfx.unselect();
+      } else {
+        if (state.flairUids.length >= MAX_FLAIR) {
+          showToast(`Max ${MAX_FLAIR} Modismos per hand`);
+          return;
+        }
+        state.flairUids.push(card.uid);
+        sfx.select();
+      }
+      renderHand();
+      renderPreview(true);
+      return;
+    }
+
+    // Already slotted -> remove
     const existingSlot = state.slotAssignments.indexOf(card.uid);
     if (existingSlot !== -1) {
       state.slotAssignments[existingSlot] = null;
@@ -946,24 +902,16 @@
       return;
     }
 
-    if (state.discardSelected.has(card.uid)) {
-      state.discardSelected.delete(card.uid);
-      sfx.unselect();
-      renderHand();
-      renderPreview(false);
-      return;
-    }
+    const blanks = state.sentence.blanks;
 
-    const slots = getTemplateSlots(state.template);
-
+    // 1. Try active blank if empty & matching suit
     if (
       state.activeSlot !== null &&
       state.slotAssignments[state.activeSlot] === null &&
-      slots[state.activeSlot] &&
-      cardFitsSlot(card, slots[state.activeSlot])
+      blanks[state.activeSlot] &&
+      blanks[state.activeSlot].suit === card.suit
     ) {
       state.slotAssignments[state.activeSlot] = card.uid;
-      state.discardSelected.clear();
       state.activeSlot = findNextOpenSlot();
       sfx.select();
       renderHand();
@@ -971,10 +919,10 @@
       return;
     }
 
-    for (let i = 0; i < slots.length; i++) {
-      if (state.slotAssignments[i] === null && cardFitsSlot(card, slots[i])) {
+    // 2. Otherwise snap into first matching empty blank
+    for (let i = 0; i < blanks.length; i++) {
+      if (state.slotAssignments[i] === null && blanks[i].suit === card.suit) {
         state.slotAssignments[i] = card.uid;
-        state.discardSelected.clear();
         state.activeSlot = findNextOpenSlot();
         sfx.select();
         renderHand();
@@ -983,17 +931,8 @@
       }
     }
 
-    if (state.discardsLeft > 0) {
-      if (state.discardSelected.size >= 5) { showToast("Max 5 cards per discard"); return; }
-      state.discardSelected.add(card.uid);
-      sfx.select();
-      renderHand();
-      renderPreview(false);
-      return;
-    }
-
-    shakeEl($("template-board"));
-    showToast(`No open ${SUIT_META[card.suit].label} slot — tap ↻ SWAP BLUEPRINT`);
+    shakeEl($("sentence-board"));
+    showToast(`No open ${SUIT_META[card.suit].label} blank in this sentence`);
   }
 
   function clearSlot(idx) {
@@ -1005,159 +944,135 @@
     renderPreview(false);
   }
 
-  function clearSelection() {
-    const hadAny = state.slotAssignments.some(Boolean) || state.discardSelected.size > 0;
-    if (!hadAny) return;
-    state.slotAssignments = state.slotAssignments.map(() => null);
-    state.discardSelected.clear();
-    state.activeSlot = 0;
+  function removeFlair(uid) {
+    const idx = state.flairUids.indexOf(uid);
+    if (idx === -1) return;
+    state.flairUids.splice(idx, 1);
     sfx.unselect();
     renderHand();
     renderPreview(false);
   }
 
-  function discardSelected() {
-    if (state.discardsLeft <= 0) return;
-    const toRemove = state.discardSelected.size > 0
-      ? new Set(state.discardSelected)
-      : new Set(state.slotAssignments.filter(Boolean));
-    if (toRemove.size === 0) return;
+  function clearSelection() {
+    if (!state.slotAssignments.some(Boolean) && state.flairUids.length === 0) return;
+    state.slotAssignments = state.slotAssignments.map(() => null);
+    state.flairUids = [];
+    state.activeSlot = 0;
+    state.peekMode = false;
+    sfx.unselect();
+    renderHand();
+    renderPreview(false);
+  }
 
+  function redrawNewHand() {
+    if (state.discardsLeft <= 0) return;
     sfx.discard();
     state.discardsLeft--;
-    const kept = [];
-    for (const c of state.hand) {
-      if (toRemove.has(c.uid)) state.discardPile.push(c);
-      else kept.push(c);
-    }
-    state.hand = kept;
-    state.discardSelected.clear();
-    drawToFull();
-    sortHand(state.sortMode, false);
-
-    if (!canHandFillTemplate(state.hand, state.template)) {
-      pickFreshTemplate(state.template.id);
-    } else {
-      state.slotAssignments = new Array(getTemplateSlots(state.template).length).fill(null);
-      state.activeSlot = 0;
-    }
-
+    dealNextSentence(state.sentence.id);
     animateDeal = true;
     renderGame();
     animateDeal = false;
+    showToast("Fresh sentence dealt!");
   }
 
-  // === PHASE 2: MODE PICKER & NEURAL DECODE RUSH ===
-  async function openModePicker() {
-    if (busyMT) return;
-    const cfg = getNodeConfig(state.nodeIndex);
-    const tpl = state.template;
+  // === PHASE 2: MODE PICKER & DECODE RUSH ===
+  function openModePicker() {
+    const sc = state.scene;
+    const sent = state.sentence;
     const slottedCards = getSlottedCards();
-    const calc = calculateHandScore(tpl, slottedCards, cfg.bossRule);
+    const flairCards = getFlairCards();
+    const calc = calculateHandScore(sent, slottedCards, flairCards, sc.bossRule, true);
     if (!calc.isComplete || state.handsLeft <= 0) {
-      shakeEl($("template-board"));
+      shakeEl($("sentence-board"));
       return;
     }
 
     sfx.execute();
-    busyMT = true;
-    const execBtn = $("btn-execute");
-    execBtn.disabled = true;
-    execBtn.textContent = "TRANSLATING…";
+    state.peekMode = false;
+    pendingExecution = { sc, sent, slottedCards, flairCards, calc };
 
-    const cards = calc.filledCards;
-    for (const c of cards) await ensureCardMeaning(c);
+    $("mode-phrase-text").textContent = calc.playedEs;
+    const fitBadge = $("mode-fit-badge");
+    if (calc.isExactFit) {
+      fitBadge.textContent = "✓ EXACT SENTENCE FIT (+55/+3)";
+      fitBadge.className = "terminal-pill lime";
+    } else {
+      fitBadge.textContent = `PARTIAL FIT (${calc.exactCount}/${sent.blanks.length} EXACT)`;
+      fitBadge.className = "terminal-pill amber";
+    }
 
-    const freshPhrase = renderBlueprintPhrase(tpl, slottedCards);
-    const translator = window.PalabratroTranslator;
-    const usedNeural = Boolean(translator && translator.isReady());
-    const finalEn = usedNeural ? await translator.translate(freshPhrase.es, freshPhrase.en) : freshPhrase.en;
+    if (state.sentenceDecrypted) {
+      $("mode-sent-mult").textContent = "UP TO ×1.60 (PEEKED)";
+      $("mode-sent-desc").textContent = "Already decrypted this hand — still awards +0.25× + speed bonus!";
+    } else {
+      $("mode-sent-mult").textContent = "UP TO ×1.90";
+      $("mode-sent-desc").textContent = "1 fast check: pick the authentic English translation of this sentence.";
+    }
 
-    calc.phrase = { ...freshPhrase, en: finalEn, usedNeural };
-    pendingExecution = { tpl, slottedCards, cards, calc, cfg };
-
-    busyMT = false;
-    execBtn.innerHTML = `EXECUTE (<span id="execute-count">${cards.length}</span>/<span id="execute-total">${cards.length}</span>)`;
-    renderPreview(false);
-
-    $("mode-phrase-text").textContent = calc.phrase.es;
-    const badge = $("mode-engine-badge");
-    badge.textContent = usedNeural ? "NEURAL MT ACTIVE" : "LOCAL ENGINE";
-    badge.className = `terminal-pill ${usedNeural ? "" : "amber"}`;
-    setModeButtonsBusy(false);
     $("mode-overlay").classList.remove("hidden");
   }
 
-  function setModeButtonsBusy(busy) {
-    ["btn-mode-sentence", "btn-mode-words", "btn-mode-both", "btn-mode-cancel"].forEach((id) => { $(id).disabled = busy; });
+  function buildSentenceChoices(targetSent) {
+    const otherSameScene = state.scene.sentences
+      .filter((s) => s.id !== targetSent.id && s.en !== targetSent.en)
+      .map((s) => s.en);
+    const otherAll = scenesData
+      .flatMap((sc) => sc.sentences)
+      .filter((s) => s.id !== targetSent.id && s.en !== targetSent.en)
+      .map((s) => s.en);
+
+    const distractors = [];
+    for (const en of shuffle(otherSameScene)) {
+      if (distractors.length >= 3) break;
+      if (!distractors.includes(en)) distractors.push(en);
+    }
+    for (const en of shuffle(otherAll)) {
+      if (distractors.length >= 3) break;
+      if (!distractors.includes(en)) distractors.push(en);
+    }
+    return shuffle([targetSent.en, ...distractors.slice(0, 3)]);
   }
 
-  async function buildSentenceChoicesAsync(tpl, slottedCards, correctEn) {
-    const translator = window.PalabratroTranslator;
-    const useNeural = Boolean(translator && translator.isReady());
-    const knownPool = [...ALL_WORDS, ...state.deck.filter((c) => c.meaning && c.meaning.trim())];
-    const options = new Set([correctEn]);
-    let guard = 0;
-
-    while (options.size < 4 && guard < 18) {
-      guard++;
-      const mutatedCards = slottedCards.slice();
-      const swapIndices = shuffle(slottedCards.map((_, i) => i)).slice(0, Math.min(slottedCards.length, Math.random() < 0.65 ? 1 : 2));
-      let changed = false;
-      for (const idx of swapIndices) {
-        const orig = slottedCards[idx];
-        const alts = knownPool.filter((w) => w.suit === orig.suit && w.word !== orig.word && w.meaning !== orig.meaning);
-        const pick = alts[Math.floor(Math.random() * alts.length)];
-        if (pick) { mutatedCards[idx] = { ...pick, uid: orig.uid }; changed = true; }
-      }
-      if (!changed) continue;
-      const mutated = renderBlueprintPhrase(tpl, mutatedCards);
-      const candidate = useNeural ? await translator.translate(mutated.es, mutated.en) : mutated.en;
-      if (candidate && candidate.toLowerCase() !== correctEn.toLowerCase()) options.add(candidate);
-    }
-
-    while (options.size < 4) {
-      const mutatedCards = slottedCards.map((orig) => {
-        const alts = ALL_WORDS.filter((w) => w.suit === orig.suit && w.meaning !== orig.meaning);
-        const pick = alts[Math.floor(Math.random() * alts.length)];
-        return pick ? { ...pick, uid: orig.uid } : orig;
-      });
-      const fallbackEn = renderBlueprintPhrase(tpl, mutatedCards).en;
-      if (!options.has(fallbackEn)) options.add(fallbackEn);
-      else break;
-    }
-
-    return shuffle(Array.from(options));
+  function buildWordChoices(card) {
+    const pool = [
+      ...getSceneVocab(state.scene),
+      ...getAllVocabAcrossScenes(),
+      ...ALL_MODISMOS,
+    ].filter(
+      (w) =>
+        w.suit === card.suit &&
+        norm(w.word) !== norm(card.word) &&
+        w.meaning.toLowerCase() !== card.meaning.toLowerCase()
+    );
+    const uniq = Array.from(new Set(pool.map((w) => w.meaning)));
+    return shuffle([card.meaning, ...shuffle(uniq).slice(0, 3)]);
   }
 
-  async function startDecodeRush(mode) {
-    if (!pendingExecution || busyMT) return;
-    busyMT = true;
-    setModeButtonsBusy(true);
-    const { tpl, slottedCards, cards, calc, cfg } = pendingExecution;
-
-    let sentenceChoices = null;
-    if (mode === "sentence" || mode === "both") {
-      sentenceChoices = await buildSentenceChoicesAsync(tpl, slottedCards, calc.phrase.en);
-    }
-
+  function startDecodeRush(mode) {
+    if (!pendingExecution) return;
+    const { sc, sent, calc } = pendingExecution;
     pendingExecution = null;
-    busyMT = false;
-    setModeButtonsBusy(false);
     $("mode-overlay").classList.add("hidden");
 
+    const cards = calc.allPlayed;
     const queue = [];
-    if (mode === "words" || mode === "both") for (const c of cards) queue.push({ kind: "word", card: c });
-    if (mode === "sentence" || mode === "both") queue.push({ kind: "sentence", cards, phrase: calc.phrase, choices: sentenceChoices });
+    if (mode === "words" || mode === "both") {
+      for (const c of cards) queue.push({ kind: "word", card: c });
+    }
+    if (mode === "sentence" || mode === "both") {
+      queue.push({ kind: "sentence", sent, choices: buildSentenceChoices(sent) });
+    }
 
     let totalTime = mode === "sentence" ? 6.8 : mode === "words" ? 3.8 + cards.length * 1.35 : 6.8 + cards.length * 1.35;
     if (hasImplant("reflex_cpu")) totalTime += 2.5;
-    if (cfg.bossRule === "time_crunch") totalTime = Math.max(3.5, totalTime - 2.0);
+    if (sc.bossRule === "time_crunch") totalTime = Math.max(3.5, totalTime - 2.0);
 
     decodeState = {
       mode,
+      sent,
       cards,
       calc,
+      sentenceWasDecrypted: state.sentenceDecrypted,
       queue,
       index: 0,
       wordResults: [],
@@ -1180,10 +1095,23 @@
   function computeDecodeMult(d) {
     let m = 1.0;
     const reflexBonus = hasImplant("reflex_cpu") ? 0.5 : 0;
-    if (d.mode === "sentence") { if (d.sentenceOk) m += 0.55 + reflexBonus; }
-    else if (d.mode === "words") { m += d.wordCorrect * 0.3; if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5 + reflexBonus; }
-    else { m += d.wordCorrect * 0.3; if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5; if (d.sentenceOk) m += 0.8 + reflexBonus; }
-    if (d.timeLeft > 0 && (d.wordCorrect > 0 || d.sentenceOk === true)) m += Math.min(0.35, (d.timeLeft / d.totalTime) * 0.35);
+    const sentGain = d.sentenceWasDecrypted ? 0.25 : 0.55;
+    const syncGain = d.sentenceWasDecrypted ? 0.45 : 0.8;
+
+    if (d.mode === "sentence") {
+      if (d.sentenceOk) m += sentGain + reflexBonus;
+    } else if (d.mode === "words") {
+      m += d.wordCorrect * 0.3;
+      if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5 + reflexBonus;
+    } else {
+      m += d.wordCorrect * 0.3;
+      if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5;
+      if (d.sentenceOk) m += syncGain + reflexBonus;
+    }
+
+    if (d.timeLeft > 0 && (d.wordCorrect > 0 || d.sentenceOk === true)) {
+      m += Math.min(0.35, (d.timeLeft / d.totalTime) * 0.35);
+    }
     return Math.round(m * 100) / 100;
   }
 
@@ -1196,21 +1124,16 @@
     $("decode-timer-fill").style.width = `${pct}%`;
     $("decode-timer-text").textContent = `${d.timeLeft.toFixed(1)}s`;
     $("decode-overlay").querySelector(".modal").classList.toggle("urgent", pct < 30);
+
     if (d.timeLeft <= 0) {
       while (d.index < d.queue.length) {
         const q = d.queue[d.index];
-        if (q.kind === "word") { d.wordResults.push({ card: q.card, ok: false }); state.seenWords.add(q.card.word); state.decodedCount++; }
-        else { d.sentenceOk = false; for (const c of d.cards) state.seenWords.add(c.word); state.decodedCount++; }
+        if (q.kind === "word") { d.wordResults.push({ card: q.card, ok: false }); logLearnedWord(q.card); state.decodedCount++; }
+        else { d.sentenceOk = false; for (const c of d.cards) logLearnedWord(c); state.decodedCount++; }
         d.index++;
       }
       finishDecode();
     }
-  }
-
-  function buildWordChoices(card) {
-    const pool = [...ALL_WORDS, ...state.deck.filter((w) => w.meaning && w.meaning.trim())]
-      .filter((w) => w.suit === card.suit && w.word !== card.word && w.meaning && w.meaning.toLowerCase() !== card.meaning.toLowerCase());
-    return shuffle([card.meaning, ...shuffle(Array.from(new Set(pool.map((w) => w.meaning)))).slice(0, 3)]);
   }
 
   function showDecodePrompt() {
@@ -1242,14 +1165,14 @@
     } else {
       $("decode-phase-badge").textContent = d.mode === "both" ? "FULL SYNC // SENTENCE" : "DECODE // SENTENCE";
       suitEl.className = "badge suit-noun";
-      suitEl.textContent = "TRANSLATE SENTENCE";
-      $("decode-word").textContent = q.phrase.es;
+      suitEl.textContent = "AUTHENTIC SENTENCE";
+      $("decode-word").textContent = q.sent.es;
       $("decode-sub").textContent = "Pick the matching English translation";
       choicesWrap.className = "decode-choices";
       q.choices.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "choice-btn"; btn.dataset.choiceIndex = String(idx); btn.textContent = opt;
-        btn.addEventListener("click", () => handleDecodeAnswer(btn, opt === q.phrase.en, q));
+        btn.addEventListener("click", () => handleDecodeAnswer(btn, opt === q.sent.en, q));
         choicesWrap.appendChild(btn);
       });
     }
@@ -1258,13 +1181,15 @@
   function handleDecodeAnswer(btn, ok, q) {
     const d = decodeState; if (!d || d.busy) return;
     d.busy = true; state.decodedCount++;
-    if (q.kind === "word") { state.seenWords.add(q.card.word); d.wordResults.push({ card: q.card, ok }); if (ok) d.wordCorrect++; }
-    else { for (const c of d.cards) state.seenWords.add(c.word); d.sentenceOk = ok; }
+    if (q.kind === "word") { logLearnedWord(q.card); d.wordResults.push({ card: q.card, ok }); if (ok) d.wordCorrect++; }
+    else { for (const c of d.cards) logLearnedWord(c); d.sentenceOk = ok; }
 
     if (ok) {
       d.streak++; state.correctCount++; btn.classList.add("correct"); sfx.correct();
       const pop = $("decode-pop");
-      pop.textContent = q.kind === "sentence" ? (d.mode === "both" ? "+0.80× SYNC!" : "+0.55×") : "+0.30×";
+      pop.textContent = q.kind === "sentence"
+        ? (d.mode === "both" ? (d.sentenceWasDecrypted ? "+0.45× SYNC" : "+0.80× SYNC!") : (d.sentenceWasDecrypted ? "+0.25×" : "+0.55×"))
+        : "+0.30×";
       pop.classList.remove("hidden");
     } else {
       d.streak = 0; btn.classList.add("wrong"); sfx.wrong(); shakeEl($("decode-overlay").querySelector(".modal"));
@@ -1292,29 +1217,34 @@
     state.totalScore += finalScore;
     saveRecord(state.totalScore, state.nodeIndex + 1);
 
-    const shattered = [], playedUids = new Set(d.cards.map((c) => c.uid)), keptHand = [];
-    for (const c of state.hand) {
-      if (!playedUids.has(c.uid)) { keptHand.push(c); continue; }
-      if (c.mod === "glass" && Math.random() < 0.25) { shattered.push(c.word); state.deck = state.deck.filter((dc) => dc.uid !== c.uid); }
-      else state.discardPile.push(c);
+    // Handle GLASS mod shatter chance
+    const shattered = [];
+    for (const c of d.cards) {
+      if (c.mod === "glass" && Math.random() < 0.25) {
+        shattered.push(c.word);
+        delete state.wordMods[norm(c.word)];
+      }
     }
 
-    state.hand = keptHand;
-    drawToFull();
-    sortHand(state.sortMode, false);
-    pickFreshTemplate(state.template.id);
+    // Prepare next sentence in the scene
+    dealNextSentence(d.sent.id);
 
-    $("result-hand-name").textContent = d.calc.evalRes.name;
-    $("result-phrase-es").textContent = d.calc.phrase.es;
-    $("result-phrase-en").textContent = d.calc.phrase.en;
-    $("result-mt-tag").textContent = d.calc.phrase.usedNeural ? "TRANSLATED BY ON-DEVICE NEURAL MT" : "TRANSLATED BY LOCAL BLUEPRINT ENGINE";
+    $("result-hand-name").textContent = d.calc.isExactFit
+      ? `${d.calc.evalRes.name} · EXACT FIT!`
+      : d.calc.evalRes.name;
+
+    $("result-phrase-es").textContent = d.sent.es;
+    $("result-phrase-en").textContent = d.sent.en;
+    $("result-fit-note").textContent = d.calc.isExactFit
+      ? "✓ PERFECT NATIVE MATCH (+55 Chips / +3 Mult)"
+      : `YOU PLAYED: "${d.calc.playedEs}" (${d.calc.exactCount}/${d.sent.blanks.length} exact blanks)`;
 
     const glassTxt = d.calc.glassFactor > 1 ? ` × ${d.calc.glassFactor.toFixed(2).replace(/\.00$/, "")} GLASS` : "";
     const modeLabel = d.mode === "both" ? "Full Sync" : d.mode === "sentence" ? "Sentence Decode" : "Word Decode";
     $("result-breakdown").innerHTML = `<div>${d.calc.chips} Chips × ${d.calc.mult} Mult${glassTxt}</div><div>${modeLabel} → <strong>×${decodeMult.toFixed(2)}</strong></div>`;
 
     const shatterEl = $("result-shatter");
-    if (shattered.length) { shatterEl.textContent = `GLASS SHATTERED: ${shattered.join(", ")}`; shatterEl.classList.remove("hidden"); }
+    if (shattered.length) { shatterEl.textContent = `GLASS MOD SHATTERED ON: ${shattered.join(", ")}`; shatterEl.classList.remove("hidden"); }
     else shatterEl.classList.add("hidden");
 
     const factBox = $("result-country-fact");
@@ -1330,7 +1260,7 @@
       const wr = d.wordResults.find((r) => r.card.uid === c.uid), ok = wr ? wr.ok : d.sentenceOk === true;
       const regBadge = c.region && REGION_META[c.region] ? ` ${REGION_META[c.region].flag}` : "";
       const row = document.createElement("div"); row.className = `review-row ${ok ? "ok" : "bad"}`;
-      row.innerHTML = `<div><strong>${c.word}${regBadge}</strong><small>T${c.tier} · ${c.note}</small></div><div style="text-align:right"><span>${ok ? "✓" : "✗"} ${c.meaning}</span></div>`;
+      row.innerHTML = `<div><strong>${c.word}${regBadge}</strong><small>T${c.tier} · ${c.note || SUIT_META[c.suit].label}</small></div><div style="text-align:right"><span>${ok ? "✓" : "✗"} ${c.meaning}</span></div>`;
       rev.appendChild(row);
     }
 
@@ -1343,13 +1273,13 @@
 
   function closeResultAndAdvance() {
     $("result-overlay").classList.add("hidden");
-    const cfg = getNodeConfig(state.nodeIndex);
-    if (state.nodeScore >= cfg.target) {
+    const sc = state.scene;
+    if (state.nodeScore >= sc.target) {
       sfx.breach();
-      const earned = cfg.reward + state.handsLeft;
+      const earned = sc.reward + state.handsLeft;
       state.credits += earned;
       saveRecord(state.totalScore, state.nodeIndex + 1);
-      if (!state.endless && state.nodeIndex === BASE_NODES.length - 1) showEndScreen(true, earned);
+      if (!state.endless && state.nodeIndex === scenesData.length - 1) showEndScreen(true, earned);
       else openShop(earned);
       return;
     }
@@ -1357,19 +1287,21 @@
   }
 
   // === BLACK-MARKET SHOP ===
-  async function rollShopInventory() {
-    const maxTier = DIFF_MODES[state.difficulty].maxTier, ownedIds = new Set(state.implants.map((i) => i.id)), ownedWords = new Set(state.deck.map((c) => c.word));
-    const aiOnline = window.PalabratroTranslator && window.PalabratroTranslator.isReady();
-    const availImplants = shuffle(IMPLANTS_POOL.filter((i) => !ownedIds.has(i.id))).slice(0, 2);
-    const cardCandidates = wordBank.filter((w) => w.tier <= maxTier && !ownedWords.has(w.word) && (aiOnline || (w.meaning && w.meaning.trim())));
-    const pickedCards = [shuffle(cardCandidates.filter((w) => w.suit === "slang"))[0], shuffle(cardCandidates.filter((w) => w.suit !== "slang"))[0]].filter(Boolean).map((item) => ({ ...item, cost: 3, sold: false }));
-    for (const c of pickedCards) await ensureCardMeaning(c);
-    shopState = { implants: availImplants.map((item) => ({ ...item, sold: false })), cards: pickedCards, upgradeCost: 4 };
+  function rollShopInventory() {
+    const ownedImpIds = new Set(state.implants.map((i) => i.id));
+    const ownedModismos = new Set(state.modismos.map((m) => norm(m.word)));
+    const availImplants = shuffle(IMPLANTS_POOL.filter((i) => !ownedImpIds.has(i.id))).slice(0, 2);
+    const availModismos = shuffle(ALL_MODISMOS.filter((m) => !ownedModismos.has(norm(m.word)))).slice(0, 2);
+    shopState = {
+      implants: availImplants.map((item) => ({ ...item, sold: false })),
+      cards: availModismos.map((item) => ({ ...item, cost: 3, sold: false })),
+      upgradeCost: 4,
+    };
   }
 
-  async function openShop(earned) {
-    await rollShopInventory();
-    $("shop-node-cleared").textContent = `${getNodeConfig(state.nodeIndex).name} BREACHED (+₵${earned})`;
+  function openShop(earned) {
+    rollShopInventory();
+    $("shop-node-cleared").textContent = `${state.scene.nodeName} BREACHED (+₵${earned})`;
     renderShop();
     $("shop-overlay").classList.remove("hidden");
   }
@@ -1377,7 +1309,7 @@
   function renderShop() {
     $("shop-credits").textContent = state.credits;
     $("shop-upgrade-price").textContent = `₵${shopState.upgradeCost}`;
-    $("shop-upgrade-btn").disabled = state.credits < shopState.upgradeCost || state.deck.length === 0;
+    $("shop-upgrade-btn").disabled = state.credits < shopState.upgradeCost;
     $("shop-reroll-btn").disabled = state.credits < 2;
 
     const impWrap = $("shop-implants"); impWrap.innerHTML = "";
@@ -1385,98 +1317,209 @@
       const card = document.createElement("div"); card.className = `shop-item ${item.sold ? "sold" : ""}`;
       const cantBuy = item.sold || state.credits < item.cost || state.implants.length >= MAX_IMPLANTS;
       card.innerHTML = `<div><strong>${item.name}</strong><p>${item.desc}</p></div><button class="btn btn-sm ${cantBuy ? "btn-ghost" : "btn-amber"}" ${cantBuy ? "disabled" : ""}>${item.sold ? "OWNED" : state.implants.length >= MAX_IMPLANTS ? "FULL" : `BUY ₵${item.cost}`}</button>`;
-      card.querySelector("button").addEventListener("click", () => { if (cantBuy) return; state.credits -= item.cost; state.implants.push({ id: item.id, name: item.name, desc: item.desc }); item.sold = true; sfx.buy(); showToast(`${item.name} installed!`); renderShop(); renderGame(); });
+      card.querySelector("button").addEventListener("click", () => {
+        if (cantBuy) return;
+        state.credits -= item.cost;
+        state.implants.push({ id: item.id, name: item.name, desc: item.desc });
+        item.sold = true;
+        sfx.buy();
+        showToast(`${item.name} installed!`);
+        renderShop();
+        renderGame();
+      });
       impWrap.appendChild(card);
     }
 
     const cardWrap = $("shop-cards"); cardWrap.innerHTML = "";
+    if (shopState.cards.length === 0) {
+      cardWrap.innerHTML = `<div class="mono-dim" style="grid-column:1/-1;padding:6px">All regional modismos owned!</div>`;
+    }
     for (const item of shopState.cards) {
-      const meta = SUIT_META[item.suit], regTxt = item.region && REGION_META[item.region] ? ` ${REGION_META[item.region].flag} · ${POS_SHORT[item.pos || "noun"]}` : "";
+      const meta = SUIT_META[item.suit];
+      const regTxt = item.region && REGION_META[item.region] ? ` ${REGION_META[item.region].flag} ${item.region}` : "";
       const card = document.createElement("div"); card.className = `shop-item ${item.sold ? "sold" : ""}`;
       const cantBuy = item.sold || state.credits < item.cost;
       card.innerHTML = `<div><span class="badge suit-${item.suit}">${meta.icon} T${item.tier}${regTxt}</span><strong style="display:block;margin-top:5px">${item.word}</strong><p>${item.meaning} — ${item.note}</p></div><button class="btn btn-sm ${cantBuy ? "btn-ghost" : "btn-primary"}" ${cantBuy ? "disabled" : ""}>${item.sold ? "ADDED" : `ADD ₵${item.cost}`}</button>`;
-      card.querySelector("button").addEventListener("click", () => { if (cantBuy) return; state.credits -= item.cost; state.deck.push(makeCard(item)); item.sold = true; sfx.buy(); showToast(`Added "${item.word}" to deck`); renderShop(); });
+      card.querySelector("button").addEventListener("click", () => {
+        if (cantBuy) return;
+        state.credits -= item.cost;
+        state.modismos.push({ ...item });
+        logLearnedWord(item);
+        item.sold = true;
+        sfx.buy();
+        showToast(`Added "${item.word}" to Modismos!`);
+        renderShop();
+      });
       cardWrap.appendChild(card);
     }
   }
 
-  async function openModPicker() {
-    if (state.credits < shopState.upgradeCost || !state.deck.length) return;
-    const candidates = shuffle(state.deck).slice(0, 4);
-    for (const c of candidates) await ensureCardMeaning(c);
-    const modType = ["holo", "neon", "glass"][Math.floor(Math.random() * 3)], mod = MOD_META[modType];
+  function openModPicker() {
+    if (state.credits < shopState.upgradeCost) return;
+    const nextScene = getNodeScene(state.nodeIndex + 1);
+    const nextVocab = shuffle(getSceneVocab(nextScene)).slice(0, 2);
+    const modismoChoices = shuffle(state.modismos).slice(0, 2);
+    const candidates = [...modismoChoices, ...nextVocab].slice(0, 4);
+
+    const modType = ["holo", "neon", "glass"][Math.floor(Math.random() * 3)];
+    const mod = MOD_META[modType];
     $("pick-title").textContent = `APPLY ${mod.label} (${mod.desc})`;
-    $("pick-subtitle").textContent = `Select 1 card to enhance for ₵${shopState.upgradeCost}.`;
+    $("pick-subtitle").textContent = `Enhance 1 Modismo or upcoming ${nextScene.name} word for ₵${shopState.upgradeCost}.`;
     const grid = $("pick-grid"); grid.innerHTML = "";
+
     for (const c of candidates) {
-      const meta = SUIT_META[c.suit], regTxt = c.region && REGION_META[c.region] ? ` ${REGION_META[c.region].flag}` : "";
+      const meta = SUIT_META[c.suit];
+      const regTxt = c.region && REGION_META[c.region] ? ` ${REGION_META[c.region].flag}` : "";
+      const curMod = state.wordMods[norm(c.word)];
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "shop-item"; btn.style.cursor = "pointer";
-      btn.innerHTML = `<span class="badge suit-${c.suit}">${meta.icon} T${c.tier}${regTxt}</span><strong>${c.word}</strong><p>${c.meaning}${c.mod ? ` · [was ${MOD_META[c.mod].label}]` : ""}</p>`;
-      btn.addEventListener("click", () => { state.credits -= shopState.upgradeCost; c.mod = modType; shopState.upgradeCost += 1; sfx.buy(); $("pick-overlay").classList.add("hidden"); showToast(`${c.word} → ${mod.label}!`); renderShop(); });
+      btn.innerHTML = `<span class="badge suit-${c.suit}">${meta.icon} T${c.tier}${regTxt}</span><strong>${c.word}</strong><p>${c.meaning}${curMod ? ` · [was ${MOD_META[curMod].label}]` : ""}</p>`;
+      btn.addEventListener("click", () => {
+        state.credits -= shopState.upgradeCost;
+        state.wordMods[norm(c.word)] = modType;
+        shopState.upgradeCost += 1;
+        sfx.buy();
+        $("pick-overlay").classList.add("hidden");
+        showToast(`${c.word} → ${mod.label}!`);
+        renderShop();
+      });
       grid.appendChild(btn);
     }
     $("pick-overlay").classList.remove("hidden");
   }
 
+  // === STUDY LOG & MODISMOS VIEWER ===
   function renderDeckModal() {
-    $("deck-stats").textContent = `${state.deck.length} in deck · ${state.seenWords.size} seen · ${wordBank.length.toLocaleString()} total lexicon`;
-    $("deck-study-toggle").textContent = studyShowAll ? "HIDE UNSEEN" : "SHOW ALL MEANINGS";
+    const learned = Array.from(state.studyLog.values());
+    $("deck-stats").textContent = `${learned.length} learned · ${state.modismos.length} Modismos · ${state.peeksBought} decrypted`;
+    $("deck-study-toggle").textContent = showSceneInLog ? "SHOW STUDY LOG" : "SHOW SCENE WORDS";
     const list = $("deck-list"); list.innerHTML = "";
-    const sorted = state.deck.slice().sort((a, b) => { const d = SUIT_META[a.suit].order - SUIT_META[b.suit].order; return d !== 0 ? d : a.tier - b.tier; });
+
+    const rows = showSceneInLog
+      ? getSceneVocab(state.scene)
+      : [...state.modismos, ...learned.filter((l) => l.suit !== "slang")];
+
+    if (rows.length === 0) {
+      list.innerHTML = `<div class="mono-dim" style="text-align:center;padding:18px">Play hands or tap 👁 PEEK WORD (₵1) to log Spanish words here.</div>`;
+      return;
+    }
+
+    const sorted = rows.slice().sort((a, b) => {
+      const d = SUIT_META[a.suit].order - SUIT_META[b.suit].order;
+      return d !== 0 ? d : a.tier - b.tier;
+    });
+
     for (const c of sorted) {
-      const meta = SUIT_META[c.suit], regTxt = c.region && REGION_META[c.region] ? ` ${REGION_META[c.region].flag}` : "", revealed = studyShowAll || state.seenWords.has(c.word);
+      const meta = SUIT_META[c.suit];
+      const regTxt = c.region && REGION_META[c.region] ? ` ${REGION_META[c.region].flag}` : "";
+      const key = norm(c.word);
+      const isKnown = c.suit === "slang" || state.studyLog.has(key) || state.decryptedNodeWords.has(key);
+      const mod = state.wordMods[key];
       const row = document.createElement("div"); row.className = "deck-row";
-      row.innerHTML = `<div><span class="badge suit-${c.suit}">${meta.icon} T${c.tier}${regTxt}</span><strong style="margin-left:6px">${c.word}</strong>${c.mod ? `<span class="mod-${c.mod}-text" style="margin-left:5px;font-family:var(--font-mono);font-size:0.64rem">[${MOD_META[c.mod].label}]</span>` : ""}</div><div style="text-align:right"><div>${revealed ? (c.meaning || "translating…") : "???"}</div><small>${revealed ? c.note : "Decode to reveal"}</small></div>`;
+      row.innerHTML = `
+        <div>
+          <span class="badge suit-${c.suit}">${meta.icon} T${c.tier}${regTxt}</span>
+          <strong style="margin-left:6px">${c.word}</strong>
+          ${mod ? `<span class="mod-${mod}-text" style="margin-left:5px;font-family:var(--font-mono);font-size:0.64rem">[${MOD_META[mod].label}]</span>` : ""}
+        </div>
+        <div style="text-align:right">
+          <div>${isKnown ? c.meaning : "???"}</div>
+          <small>${isKnown ? (c.note || meta.label) : "Decode or Peek (₵1) to reveal"}</small>
+        </div>
+      `;
       list.appendChild(row);
     }
   }
 
+  // === END SCREEN ===
   function showEndScreen(victory, earned) {
     const title = $("end-title"), sub = $("end-subtitle"), contBtn = $("btn-end-continue");
-    if (victory) { title.innerHTML = `CORE<span> BREACHED</span>`; sub.textContent = `All 6 Firewalls shattered on ${DIFF_MODES[state.difficulty].label}! Earned ₵${earned}.`; contBtn.classList.remove("hidden"); }
-    else { title.innerHTML = `FIREWALL<span> HELD</span>`; sub.textContent = `Disconnected at ${getNodeConfig(state.nodeIndex).name}.`; contBtn.classList.add("hidden"); }
+    if (victory) {
+      title.innerHTML = `CORE<span> BREACHED</span>`;
+      sub.textContent = `All ${scenesData.length} Spanish Scenes cleared on ${DIFF_MODES[state.difficulty].label}! Earned ₵${earned}.`;
+      contBtn.classList.remove("hidden");
+    } else {
+      title.innerHTML = `FIREWALL<span> HELD</span>`;
+      sub.textContent = `Disconnected at ${state.scene.nodeName} (${state.scene.name}).`;
+      contBtn.classList.add("hidden");
+    }
     const acc = state.decodedCount > 0 ? Math.round((state.correctCount / state.decodedCount) * 100) : 0;
-    $("end-stats").innerHTML = `<div class="stat-box"><span>TOTAL CHIPS</span><strong>${state.totalScore.toLocaleString()}</strong></div><div class="stat-box"><span>NODE REACHED</span><strong>${state.nodeIndex + 1}</strong></div><div class="stat-box"><span>DECODE ACC</span><strong>${acc}%</strong></div><div class="stat-box"><span>WORDS DECODED</span><strong>${state.seenWords.size}</strong></div>`;
+    $("end-stats").innerHTML = `
+      <div class="stat-box"><span>TOTAL CHIPS</span><strong>${state.totalScore.toLocaleString()}</strong></div>
+      <div class="stat-box"><span>SCENES CLEARED</span><strong>${victory ? state.nodeIndex + 1 : state.nodeIndex}</strong></div>
+      <div class="stat-box"><span>DECODE ACC</span><strong>${acc}%</strong></div>
+      <div class="stat-box"><span>WORDS LEARNED</span><strong>${state.studyLog.size}</strong></div>
+    `;
     $("end-overlay").classList.remove("hidden");
   }
 
+  // === INIT & EVENTS ===
   function init() {
     const rec = loadStorage();
     if (rec.bestScore > 0) $("title-best").textContent = `BEST RUN: ${rec.bestScore.toLocaleString()} CHIPS · NODE ${rec.bestNode}`;
+
     $("diff-selector").querySelectorAll(".diff-btn").forEach((btn) => {
-      btn.addEventListener("click", () => { selectedDiff = btn.dataset.diff; $("diff-selector").querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b === btn)); sfx.select(); });
+      btn.addEventListener("click", () => {
+        selectedDiff = btn.dataset.diff;
+        $("diff-selector").querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        sfx.select();
+      });
     });
+
     $("btn-start").addEventListener("click", startNewRun);
     $("btn-sort-suit").addEventListener("click", () => sortHand("suit"));
     $("btn-sort-tier").addEventListener("click", () => sortHand("tier"));
     $("btn-clear").addEventListener("click", clearSelection);
-    $("btn-swap-template").addEventListener("click", swapTemplate);
-    $("btn-discard").addEventListener("click", discardSelected);
+    $("btn-redraw").addEventListener("click", redrawNewHand);
     $("btn-execute").addEventListener("click", openModePicker);
+
+    $("btn-peek-card").addEventListener("click", togglePeekMode);
+    $("btn-peek-cancel").addEventListener("click", () => { state.peekMode = false; renderHand(); renderPreview(false); });
+    $("btn-peek-sentence").addEventListener("click", decryptFullSentence);
+
     $("btn-mode-sentence").addEventListener("click", () => startDecodeRush("sentence"));
     $("btn-mode-words").addEventListener("click", () => startDecodeRush("words"));
     $("btn-mode-both").addEventListener("click", () => startDecodeRush("both"));
-    $("btn-mode-cancel").addEventListener("click", () => { if (busyMT) return; pendingExecution = null; $("mode-overlay").classList.add("hidden"); });
+    $("btn-mode-cancel").addEventListener("click", () => { pendingExecution = null; $("mode-overlay").classList.add("hidden"); });
+
     $("btn-result-continue").addEventListener("click", closeResultAndAdvance);
+
     $("shop-upgrade-btn").addEventListener("click", openModPicker);
-    $("shop-reroll-btn").addEventListener("click", async () => { if (state.credits < 2) return; state.credits -= 2; sfx.select(); await rollShopInventory(); renderShop(); });
+    $("shop-reroll-btn").addEventListener("click", () => { if (state.credits < 2) return; state.credits -= 2; sfx.select(); rollShopInventory(); renderShop(); });
     $("btn-next-node").addEventListener("click", () => { sfx.execute(); $("shop-overlay").classList.add("hidden"); startNode(state.nodeIndex + 1); });
     $("btn-pick-cancel").addEventListener("click", () => $("pick-overlay").classList.add("hidden"));
+
     $("btn-deck").addEventListener("click", () => { renderDeckModal(); $("deck-overlay").classList.remove("hidden"); });
-    $("deck-study-toggle").addEventListener("click", () => { studyShowAll = !studyShowAll; renderDeckModal(); });
+    $("deck-study-toggle").addEventListener("click", () => { showSceneInLog = !showSceneInLog; renderDeckModal(); });
     $("btn-deck-close").addEventListener("click", () => $("deck-overlay").classList.add("hidden"));
+
     $("btn-rules").addEventListener("click", () => $("rules-overlay").classList.remove("hidden"));
     $("btn-rules-close").addEventListener("click", () => $("rules-overlay").classList.add("hidden"));
+
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").classList.toggle("muted", muted); $("btn-mute").textContent = muted ? "OFF" : "SFX"; });
     $("btn-end-continue").addEventListener("click", () => { state.endless = true; $("end-overlay").classList.add("hidden"); openShop(0); });
     $("btn-end-restart").addEventListener("click", startNewRun);
 
     window.addEventListener("keydown", (e) => {
-      if (decodeState && ["1", "2", "3", "4"].includes(e.key)) { const btn = $("decode-choices").querySelector(`[data-choice-index="${Number(e.key) - 1}"]`); if (btn) btn.click(); return; }
-      if (e.key === "Escape" && !busyMT) { $("mode-overlay").classList.add("hidden"); $("pick-overlay").classList.add("hidden"); $("deck-overlay").classList.add("hidden"); $("rules-overlay").classList.add("hidden"); return; }
-      if ((e.key === "Enter" || e.key === " ") && !$("result-overlay").classList.contains("hidden")) { e.preventDefault(); closeResultAndAdvance(); }
+      if (decodeState && ["1", "2", "3", "4"].includes(e.key)) {
+        const btn = $("decode-choices").querySelector(`[data-choice-index="${Number(e.key) - 1}"]`);
+        if (btn) btn.click();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (state && state.peekMode) { state.peekMode = false; renderHand(); renderPreview(false); return; }
+        $("mode-overlay").classList.add("hidden");
+        $("pick-overlay").classList.add("hidden");
+        $("deck-overlay").classList.add("hidden");
+        $("rules-overlay").classList.add("hidden");
+        return;
+      }
+      if ((e.key === "Enter" || e.key === " ") && !$("result-overlay").classList.contains("hidden")) {
+        e.preventDefault();
+        closeResultAndAdvance();
+      }
     });
-    bootApp();
+
+    loadScenesDatabase();
   }
 
   init();

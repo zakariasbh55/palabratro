@@ -1,0 +1,2162 @@
+{
+  "version": 6,
+  "source": "palabratro-curated-scenes",
+  "sceneCount": 6,
+  "totalSentences": 60,
+  "scenes": [
+    {
+      "id": "cafe",
+      "name": "CAFÉ & FOOD",
+      "nodeName": "CAFÉ-01",
+      "target": 260,
+      "reward": 6,
+      "bossRule": "none",
+      "bossLabel": "",
+      "count": 12,
+      "sentences": [
+        {
+          "id": "cafe_0",
+          "es": "Quiero un café caliente con leche.",
+          "en": "I want a hot coffee with milk.",
+          "tokens": [
+            "Quiero",
+            "un",
+            "café",
+            "caliente",
+            "con",
+            "leche."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "café",
+              "meaning": "coffee",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "caliente",
+              "meaning": "hot",
+              "suit": "adj",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "leche",
+              "meaning": "milk",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_1",
+          "es": "El mesero trajo la cuenta muy rápido.",
+          "en": "The waiter brought the bill very quickly.",
+          "tokens": [
+            "El",
+            "mesero",
+            "trajo",
+            "la",
+            "cuenta",
+            "muy",
+            "rápido."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "mesero",
+              "meaning": "waiter",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 4,
+              "word": "cuenta",
+              "meaning": "bill / check",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "rápido",
+              "meaning": "fast / quickly",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_2",
+          "es": "Necesito beber agua fría ahora mismo.",
+          "en": "I need to drink cold water right now.",
+          "tokens": [
+            "Necesito",
+            "beber",
+            "agua",
+            "fría",
+            "ahora",
+            "mismo."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "beber",
+              "meaning": "to drink",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "agua",
+              "meaning": "water",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "fría",
+              "meaning": "cold",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_3",
+          "es": "La ensalada fresca está en la mesa.",
+          "en": "The fresh salad is on the table.",
+          "tokens": [
+            "La",
+            "ensalada",
+            "fresca",
+            "está",
+            "en",
+            "la",
+            "mesa."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "ensalada",
+              "meaning": "salad",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 2,
+              "word": "fresca",
+              "meaning": "fresh",
+              "suit": "adj",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 6,
+              "word": "mesa",
+              "meaning": "table",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_4",
+          "es": "Vamos a comer pan dulce por la mañana.",
+          "en": "We are going to eat sweet bread in the morning.",
+          "tokens": [
+            "Vamos",
+            "a",
+            "comer",
+            "pan",
+            "dulce",
+            "por",
+            "la",
+            "mañana."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "comer",
+              "meaning": "to eat",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "pan",
+              "meaning": "bread",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 4,
+              "word": "dulce",
+              "meaning": "sweet",
+              "suit": "adj",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "cafe_5",
+          "es": "Esta sopa caliente tiene demasiado sal.",
+          "en": "This hot soup has too much salt.",
+          "tokens": [
+            "Esta",
+            "sopa",
+            "caliente",
+            "tiene",
+            "demasiado",
+            "sal."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "sopa",
+              "meaning": "soup",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 2,
+              "word": "caliente",
+              "meaning": "hot",
+              "suit": "adj",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "sal",
+              "meaning": "salt",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_6",
+          "es": "Prefiero cocinar pollo con arroz en casa.",
+          "en": "I prefer to cook chicken with rice at home.",
+          "tokens": [
+            "Prefiero",
+            "cocinar",
+            "pollo",
+            "con",
+            "arroz",
+            "en",
+            "casa."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "cocinar",
+              "meaning": "to cook",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 2,
+              "word": "pollo",
+              "meaning": "chicken",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 4,
+              "word": "arroz",
+              "meaning": "rice",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_7",
+          "es": "Tengo mucha hambre antes de la cena.",
+          "en": "I am very hungry before dinner.",
+          "tokens": [
+            "Tengo",
+            "mucha",
+            "hambre",
+            "antes",
+            "de",
+            "la",
+            "cena."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "hambre",
+              "meaning": "hunger",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "cena",
+              "meaning": "dinner",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "cafe_8",
+          "es": "La fruta de este mercado es deliciosa.",
+          "en": "The fruit from this market is delicious.",
+          "tokens": [
+            "La",
+            "fruta",
+            "de",
+            "este",
+            "mercado",
+            "es",
+            "deliciosa."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "fruta",
+              "meaning": "fruit",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "deliciosa",
+              "meaning": "delicious",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "cafe_9",
+          "es": "Una taza de té verde es muy buena.",
+          "en": "A cup of green tea is very good.",
+          "tokens": [
+            "Una",
+            "taza",
+            "de",
+            "té",
+            "verde",
+            "es",
+            "muy",
+            "buena."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "taza",
+              "meaning": "cup / mug",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "té",
+              "meaning": "tea",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 7,
+              "word": "buena",
+              "meaning": "good",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "cafe_10",
+          "es": "El postre dulce cuesta poco dinero.",
+          "en": "The sweet dessert costs little money.",
+          "tokens": [
+            "El",
+            "postre",
+            "dulce",
+            "cuesta",
+            "poco",
+            "dinero."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "postre",
+              "meaning": "dessert",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 2,
+              "word": "dulce",
+              "meaning": "sweet",
+              "suit": "adj",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "cafe_11",
+          "es": "Siempre pido un plato pequeño de comida.",
+          "en": "I always order a small plate of food.",
+          "tokens": [
+            "Siempre",
+            "pido",
+            "un",
+            "plato",
+            "pequeño",
+            "de",
+            "comida."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 3,
+              "word": "plato",
+              "meaning": "plate / dish",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "pequeño",
+              "meaning": "small",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "comida",
+              "meaning": "food",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transit",
+      "name": "TRANSIT & CITY",
+      "nodeName": "METRO-02",
+      "target": 580,
+      "reward": 7,
+      "bossRule": "none",
+      "bossLabel": "",
+      "count": 12,
+      "sentences": [
+        {
+          "id": "transit_0",
+          "es": "Necesito comprar un boleto en la estación.",
+          "en": "I need to buy a ticket at the station.",
+          "tokens": [
+            "Necesito",
+            "comprar",
+            "un",
+            "boleto",
+            "en",
+            "la",
+            "estación."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "comprar",
+              "meaning": "to buy",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "boleto",
+              "meaning": "ticket",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 6,
+              "word": "estación",
+              "meaning": "station",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "transit_1",
+          "es": "El tren rápido sale por la mañana.",
+          "en": "The fast train leaves in the morning.",
+          "tokens": [
+            "El",
+            "tren",
+            "rápido",
+            "sale",
+            "por",
+            "la",
+            "mañana."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "tren",
+              "meaning": "train",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "rápido",
+              "meaning": "fast",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "mañana",
+              "meaning": "morning",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "transit_2",
+          "es": "No encuentro mi pasaporte cerca del hotel.",
+          "en": "I can't find my passport near the hotel.",
+          "tokens": [
+            "No",
+            "encuentro",
+            "mi",
+            "pasaporte",
+            "cerca",
+            "del",
+            "hotel."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 3,
+              "word": "pasaporte",
+              "meaning": "passport",
+              "suit": "noun",
+              "tier": 4
+            },
+            {
+              "tokenIndex": 6,
+              "word": "hotel",
+              "meaning": "hotel",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "transit_3",
+          "es": "El carro negro está en la esquina.",
+          "en": "The black car is on the corner.",
+          "tokens": [
+            "El",
+            "carro",
+            "negro",
+            "está",
+            "en",
+            "la",
+            "esquina."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "carro",
+              "meaning": "car",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "negro",
+              "meaning": "black",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "esquina",
+              "meaning": "street corner",
+              "suit": "noun",
+              "tier": 4
+            }
+          ]
+        },
+        {
+          "id": "transit_4",
+          "es": "Vamos a caminar por la calle principal.",
+          "en": "Let's walk down the main street.",
+          "tokens": [
+            "Vamos",
+            "a",
+            "caminar",
+            "por",
+            "la",
+            "calle",
+            "principal."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "caminar",
+              "meaning": "to walk",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "calle",
+              "meaning": "street",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "principal",
+              "meaning": "main",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "transit_5",
+          "es": "El aeropuerto está lejos del centro.",
+          "en": "The airport is far from downtown.",
+          "tokens": [
+            "El",
+            "aeropuerto",
+            "está",
+            "lejos",
+            "del",
+            "centro."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "aeropuerto",
+              "meaning": "airport",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 5,
+              "word": "centro",
+              "meaning": "downtown / center",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "transit_6",
+          "es": "Quiero ver el mapa de la ciudad.",
+          "en": "I want to see the map of the city.",
+          "tokens": [
+            "Quiero",
+            "ver",
+            "el",
+            "mapa",
+            "de",
+            "la",
+            "ciudad."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "ver",
+              "meaning": "to see",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "mapa",
+              "meaning": "map",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "ciudad",
+              "meaning": "city",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "transit_7",
+          "es": "Este camino es largo pero muy seguro.",
+          "en": "This road is long but very safe.",
+          "tokens": [
+            "Este",
+            "camino",
+            "es",
+            "largo",
+            "pero",
+            "muy",
+            "seguro."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "camino",
+              "meaning": "road / path",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "largo",
+              "meaning": "long",
+              "suit": "adj",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "seguro",
+              "meaning": "safe",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "transit_8",
+          "es": "El autobús llega tarde por el tráfico.",
+          "en": "The bus arrives late because of traffic.",
+          "tokens": [
+            "El",
+            "autobús",
+            "llega",
+            "tarde",
+            "por",
+            "el",
+            "tráfico."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "autobús",
+              "meaning": "bus",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "tráfico",
+              "meaning": "traffic",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "transit_9",
+          "es": "Tienes que manejar con mucho cuidado.",
+          "en": "You have to drive very carefully.",
+          "tokens": [
+            "Tienes",
+            "que",
+            "manejar",
+            "con",
+            "mucho",
+            "cuidado."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "manejar",
+              "meaning": "to drive",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "cuidado",
+              "meaning": "care / caution",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "transit_10",
+          "es": "El puente nuevo cruza toda la plaza.",
+          "en": "The new bridge crosses the whole square.",
+          "tokens": [
+            "El",
+            "puente",
+            "nuevo",
+            "cruza",
+            "toda",
+            "la",
+            "plaza."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "puente",
+              "meaning": "bridge",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 2,
+              "word": "nuevo",
+              "meaning": "new",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "plaza",
+              "meaning": "square / plaza",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "transit_11",
+          "es": "Prefiero viajar en metro por la noche.",
+          "en": "I prefer to travel by subway at night.",
+          "tokens": [
+            "Prefiero",
+            "viajar",
+            "en",
+            "metro",
+            "por",
+            "la",
+            "noche."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "viajar",
+              "meaning": "to travel",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "metro",
+              "meaning": "subway / metro",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "noche",
+              "meaning": "night",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "name": "HOME & LIFE",
+      "nodeName": "CASA-03",
+      "target": 1050,
+      "reward": 9,
+      "bossRule": "no_slang",
+      "bossLabel": "BOSS: NO SLANG BONUS OR WILD SUIT",
+      "count": 10,
+      "sentences": [
+        {
+          "id": "home_0",
+          "es": "La llave está sobre la mesa grande.",
+          "en": "The key is on the big table.",
+          "tokens": [
+            "La",
+            "llave",
+            "está",
+            "sobre",
+            "la",
+            "mesa",
+            "grande."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "llave",
+              "meaning": "key",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 5,
+              "word": "mesa",
+              "meaning": "table",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "grande",
+              "meaning": "big",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_1",
+          "es": "Mi cuarto pequeño tiene una ventana azul.",
+          "en": "My small room has a blue window.",
+          "tokens": [
+            "Mi",
+            "cuarto",
+            "pequeño",
+            "tiene",
+            "una",
+            "ventana",
+            "azul."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "cuarto",
+              "meaning": "room",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "ventana",
+              "meaning": "window",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "azul",
+              "meaning": "blue",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_2",
+          "es": "Debes cerrar la puerta antes de dormir.",
+          "en": "You should close the door before sleeping.",
+          "tokens": [
+            "Debes",
+            "cerrar",
+            "la",
+            "puerta",
+            "antes",
+            "de",
+            "dormir."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "cerrar",
+              "meaning": "to close",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "puerta",
+              "meaning": "door",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "dormir",
+              "meaning": "to sleep",
+              "suit": "verb",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_3",
+          "es": "El gato negro duerme en la cama.",
+          "en": "The black cat sleeps on the bed.",
+          "tokens": [
+            "El",
+            "gato",
+            "negro",
+            "duerme",
+            "en",
+            "la",
+            "cama."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "gato",
+              "meaning": "cat",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "negro",
+              "meaning": "black",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "cama",
+              "meaning": "bed",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_4",
+          "es": "Mi familia vive en una casa nueva.",
+          "en": "My family lives in a new house.",
+          "tokens": [
+            "Mi",
+            "familia",
+            "vive",
+            "en",
+            "una",
+            "casa",
+            "nueva."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "familia",
+              "meaning": "family",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 5,
+              "word": "casa",
+              "meaning": "house",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "nueva",
+              "meaning": "new",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_5",
+          "es": "Quiero leer un libro bajo el sol.",
+          "en": "I want to read a book under the sun.",
+          "tokens": [
+            "Quiero",
+            "leer",
+            "un",
+            "libro",
+            "bajo",
+            "el",
+            "sol."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "leer",
+              "meaning": "to read",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "libro",
+              "meaning": "book",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "sol",
+              "meaning": "sun",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "home_6",
+          "es": "Necesito limpiar mi ropa en el baño.",
+          "en": "I need to clean my clothes in the bathroom.",
+          "tokens": [
+            "Necesito",
+            "limpiar",
+            "mi",
+            "ropa",
+            "en",
+            "el",
+            "baño."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "limpiar",
+              "meaning": "to clean",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "ropa",
+              "meaning": "clothes",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "baño",
+              "meaning": "bathroom",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "home_7",
+          "es": "La luz del jardín es muy brillante.",
+          "en": "The garden light is very bright.",
+          "tokens": [
+            "La",
+            "luz",
+            "del",
+            "jardín",
+            "es",
+            "muy",
+            "brillante."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "luz",
+              "meaning": "light",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "jardín",
+              "meaning": "garden",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "brillante",
+              "meaning": "bright",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "home_8",
+          "es": "Mi hermano mayor tiene un perro fiel.",
+          "en": "My older brother has a loyal dog.",
+          "tokens": [
+            "Mi",
+            "hermano",
+            "mayor",
+            "tiene",
+            "un",
+            "perro",
+            "fiel."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "hermano",
+              "meaning": "brother",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 5,
+              "word": "perro",
+              "meaning": "dog",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "fiel",
+              "meaning": "loyal",
+              "suit": "adj",
+              "tier": 4
+            }
+          ]
+        },
+        {
+          "id": "home_9",
+          "es": "Hoy hace mucho frío por la lluvia.",
+          "en": "Today it is very cold because of the rain.",
+          "tokens": [
+            "Hoy",
+            "hace",
+            "mucho",
+            "frío",
+            "por",
+            "la",
+            "lluvia."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 3,
+              "word": "frío",
+              "meaning": "cold",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "lluvia",
+              "meaning": "rain",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "WORK & TECH",
+      "nodeName": "GRID-04",
+      "target": 1650,
+      "reward": 10,
+      "bossRule": "none",
+      "bossLabel": "",
+      "count": 10,
+      "sentences": [
+        {
+          "id": "work_0",
+          "es": "No tengo la clave de mi computadora.",
+          "en": "I don't have the password for my computer.",
+          "tokens": [
+            "No",
+            "tengo",
+            "la",
+            "clave",
+            "de",
+            "mi",
+            "computadora."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 3,
+              "word": "clave",
+              "meaning": "password",
+              "suit": "noun",
+              "tier": 4
+            },
+            {
+              "tokenIndex": 6,
+              "word": "computadora",
+              "meaning": "computer",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "work_1",
+          "es": "El sistema nuevo es rápido y seguro.",
+          "en": "The new system is fast and secure.",
+          "tokens": [
+            "El",
+            "sistema",
+            "nuevo",
+            "es",
+            "rápido",
+            "y",
+            "seguro."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "sistema",
+              "meaning": "system",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "rápido",
+              "meaning": "fast",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "seguro",
+              "meaning": "secure / safe",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "work_2",
+          "es": "Voy a mandar un mensaje por correo.",
+          "en": "I am going to send a message by email.",
+          "tokens": [
+            "Voy",
+            "a",
+            "mandar",
+            "un",
+            "mensaje",
+            "por",
+            "correo."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "mandar",
+              "meaning": "to send",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "mensaje",
+              "meaning": "message",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "correo",
+              "meaning": "email / mail",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "work_3",
+          "es": "La batería de mi celular está muerta.",
+          "en": "My cell phone battery is dead.",
+          "tokens": [
+            "La",
+            "batería",
+            "de",
+            "mi",
+            "celular",
+            "está",
+            "muerta."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "batería",
+              "meaning": "battery",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 4,
+              "word": "celular",
+              "meaning": "cell phone",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "work_4",
+          "es": "Nuestro equipo tiene una idea brillante hoy.",
+          "en": "Our team has a bright idea today.",
+          "tokens": [
+            "Nuestro",
+            "equipo",
+            "tiene",
+            "una",
+            "idea",
+            "brillante",
+            "hoy."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "equipo",
+              "meaning": "team",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "idea",
+              "meaning": "idea",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 5,
+              "word": "brillante",
+              "meaning": "bright",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "work_5",
+          "es": "La reunión difícil empieza en una hora.",
+          "en": "The difficult meeting starts in one hour.",
+          "tokens": [
+            "La",
+            "reunión",
+            "difícil",
+            "empieza",
+            "en",
+            "una",
+            "hora."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "reunión",
+              "meaning": "meeting",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 2,
+              "word": "difícil",
+              "meaning": "difficult",
+              "suit": "adj",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "hora",
+              "meaning": "hour",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "work_6",
+          "es": "Necesito guardar este archivo en la red.",
+          "en": "I need to save this file on the network.",
+          "tokens": [
+            "Necesito",
+            "guardar",
+            "este",
+            "archivo",
+            "en",
+            "la",
+            "red."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "guardar",
+              "meaning": "to save / keep",
+              "suit": "verb",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 3,
+              "word": "archivo",
+              "meaning": "file",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 6,
+              "word": "red",
+              "meaning": "network",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "work_7",
+          "es": "Mi jefe siempre paga el trabajo justo.",
+          "en": "My boss always pays for fair work.",
+          "tokens": [
+            "Mi",
+            "jefe",
+            "siempre",
+            "paga",
+            "el",
+            "trabajo",
+            "justo."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "jefe",
+              "meaning": "boss",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "trabajo",
+              "meaning": "work / job",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "justo",
+              "meaning": "fair",
+              "suit": "adj",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "work_8",
+          "es": "Quiero aprender un código nuevo esta clase.",
+          "en": "I want to learn a new code this class.",
+          "tokens": [
+            "Quiero",
+            "aprender",
+            "un",
+            "código",
+            "nuevo",
+            "esta",
+            "clase."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "aprender",
+              "meaning": "to learn",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "código",
+              "meaning": "code",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 6,
+              "word": "clase",
+              "meaning": "class",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "work_9",
+          "es": "La pantalla oscura tiene un problema raro.",
+          "en": "The dark screen has a weird problem.",
+          "tokens": [
+            "La",
+            "pantalla",
+            "oscura",
+            "tiene",
+            "un",
+            "problema",
+            "raro."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "pantalla",
+              "meaning": "screen",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 2,
+              "word": "oscura",
+              "meaning": "dark",
+              "suit": "adj",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "problema",
+              "meaning": "problem",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nightlife",
+      "name": "FRIENDS & NIGHT",
+      "nodeName": "NEÓN-05",
+      "target": 2550,
+      "reward": 12,
+      "bossRule": "time_crunch",
+      "bossLabel": "BOSS: -2.0s DECODE TIMER",
+      "count": 8,
+      "sentences": [
+        {
+          "id": "nightlife_0",
+          "es": "Vamos a bailar música fuerte esta noche.",
+          "en": "We are going to dance to loud music tonight.",
+          "tokens": [
+            "Vamos",
+            "a",
+            "bailar",
+            "música",
+            "fuerte",
+            "esta",
+            "noche."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "bailar",
+              "meaning": "to dance",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "música",
+              "meaning": "music",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 4,
+              "word": "fuerte",
+              "meaning": "loud / strong",
+              "suit": "adj",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "nightlife_1",
+          "es": "Mi amigo feliz trajo una foto rara.",
+          "en": "My happy friend brought a weird photo.",
+          "tokens": [
+            "Mi",
+            "amigo",
+            "feliz",
+            "trajo",
+            "una",
+            "foto",
+            "rara."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "amigo",
+              "meaning": "friend",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "feliz",
+              "meaning": "happy",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 5,
+              "word": "foto",
+              "meaning": "photo",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "nightlife_2",
+          "es": "Quiero ver una película buena en cine.",
+          "en": "I want to watch a good movie at the theater.",
+          "tokens": [
+            "Quiero",
+            "ver",
+            "una",
+            "película",
+            "buena",
+            "en",
+            "cine."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "ver",
+              "meaning": "to watch / see",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 3,
+              "word": "película",
+              "meaning": "movie",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "cine",
+              "meaning": "cinema / theater",
+              "suit": "noun",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "nightlife_3",
+          "es": "Esta canción nueva suena muy bien aquí.",
+          "en": "This new song sounds very good here.",
+          "tokens": [
+            "Esta",
+            "canción",
+            "nueva",
+            "suena",
+            "muy",
+            "bien",
+            "aquí."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "canción",
+              "meaning": "song",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 2,
+              "word": "nueva",
+              "meaning": "new",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "nightlife_4",
+          "es": "La fiesta grande empieza muy tarde hoy.",
+          "en": "The big party starts very late today.",
+          "tokens": [
+            "La",
+            "fiesta",
+            "grande",
+            "empieza",
+            "muy",
+            "tarde",
+            "hoy."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "fiesta",
+              "meaning": "party",
+              "suit": "noun",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 2,
+              "word": "grande",
+              "meaning": "big",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "nightlife_5",
+          "es": "Vamos a platicar un rato en el bar.",
+          "en": "Let's chat for a while at the bar.",
+          "tokens": [
+            "Vamos",
+            "a",
+            "platicar",
+            "un",
+            "rato",
+            "en",
+            "el",
+            "bar."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "platicar",
+              "meaning": "to chat",
+              "suit": "verb",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 7,
+              "word": "bar",
+              "meaning": "bar",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "nightlife_6",
+          "es": "Me gusta escuchar ese concierto en vivo.",
+          "en": "I like listening to that live concert.",
+          "tokens": [
+            "Me",
+            "gusta",
+            "escuchar",
+            "ese",
+            "concierto",
+            "en",
+            "vivo."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "escuchar",
+              "meaning": "to listen",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "concierto",
+              "meaning": "concert",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "nightlife_7",
+          "es": "Traje un regalo bonito para mi amiga.",
+          "en": "I brought a nice gift for my friend.",
+          "tokens": [
+            "Traje",
+            "un",
+            "regalo",
+            "bonito",
+            "para",
+            "mi",
+            "amiga."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "regalo",
+              "meaning": "gift",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 3,
+              "word": "bonito",
+              "meaning": "pretty / nice",
+              "suit": "adj",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 6,
+              "word": "amiga",
+              "meaning": "friend (f)",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "name": "ACTION & STREETS",
+      "nodeName": "NEXUS-06",
+      "target": 3900,
+      "reward": 15,
+      "bossRule": "heavy_filter",
+      "bossLabel": "BOSS: TIER 1–2 CARDS HALVED",
+      "count": 8,
+      "sentences": [
+        {
+          "id": "action_0",
+          "es": "Debemos buscar un lugar seguro y libre.",
+          "en": "We must look for a safe and free place.",
+          "tokens": [
+            "Debemos",
+            "buscar",
+            "un",
+            "lugar",
+            "seguro",
+            "y",
+            "libre."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "buscar",
+              "meaning": "to look for",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "seguro",
+              "meaning": "safe",
+              "suit": "adj",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 6,
+              "word": "libre",
+              "meaning": "free",
+              "suit": "adj",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "action_1",
+          "es": "No puedo olvidar ese secreto peligroso.",
+          "en": "I cannot forget that dangerous secret.",
+          "tokens": [
+            "No",
+            "puedo",
+            "olvidar",
+            "ese",
+            "secreto",
+            "peligroso."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "olvidar",
+              "meaning": "to forget",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 4,
+              "word": "secreto",
+              "meaning": "secret",
+              "suit": "noun",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 5,
+              "word": "peligroso",
+              "meaning": "dangerous",
+              "suit": "adj",
+              "tier": 4
+            }
+          ]
+        },
+        {
+          "id": "action_2",
+          "es": "Necesitamos escapar antes de perder tiempo.",
+          "en": "We need to escape before losing time.",
+          "tokens": [
+            "Necesitamos",
+            "escapar",
+            "antes",
+            "de",
+            "perder",
+            "tiempo."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "escapar",
+              "meaning": "to escape",
+              "suit": "verb",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 4,
+              "word": "perder",
+              "meaning": "to lose",
+              "suit": "verb",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 5,
+              "word": "tiempo",
+              "meaning": "time",
+              "suit": "noun",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "action_3",
+          "es": "Ella sabe la verdad detrás del silencio.",
+          "en": "She knows the truth behind the silence.",
+          "tokens": [
+            "Ella",
+            "sabe",
+            "la",
+            "verdad",
+            "detrás",
+            "del",
+            "silencio."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 3,
+              "word": "verdad",
+              "meaning": "truth",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "silencio",
+              "meaning": "silence",
+              "suit": "noun",
+              "tier": 3
+            }
+          ]
+        },
+        {
+          "id": "action_4",
+          "es": "Quiero arreglar el plan y ganar hoy.",
+          "en": "I want to fix the plan and win today.",
+          "tokens": [
+            "Quiero",
+            "arreglar",
+            "el",
+            "plan",
+            "y",
+            "ganar",
+            "hoy."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 1,
+              "word": "arreglar",
+              "meaning": "to fix",
+              "suit": "verb",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 5,
+              "word": "ganar",
+              "meaning": "to win",
+              "suit": "verb",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "action_5",
+          "es": "Es difícil esconder algo tan grande aquí.",
+          "en": "It is hard to hide something so big here.",
+          "tokens": [
+            "Es",
+            "difícil",
+            "esconder",
+            "algo",
+            "tan",
+            "grande",
+            "aquí."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "esconder",
+              "meaning": "to hide",
+              "suit": "verb",
+              "tier": 3
+            },
+            {
+              "tokenIndex": 5,
+              "word": "grande",
+              "meaning": "big",
+              "suit": "adj",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "id": "action_6",
+          "es": "Tenemos que ayudar y cambiar todo ahora.",
+          "en": "We have to help and change everything now.",
+          "tokens": [
+            "Tenemos",
+            "que",
+            "ayudar",
+            "y",
+            "cambiar",
+            "todo",
+            "ahora."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "ayudar",
+              "meaning": "to help",
+              "suit": "verb",
+              "tier": 1
+            },
+            {
+              "tokenIndex": 4,
+              "word": "cambiar",
+              "meaning": "to change",
+              "suit": "verb",
+              "tier": 2
+            }
+          ]
+        },
+        {
+          "id": "action_7",
+          "es": "Siento mucha suerte en este momento crítico.",
+          "en": "I feel very lucky in this critical moment.",
+          "tokens": [
+            "Siento",
+            "mucha",
+            "suerte",
+            "en",
+            "este",
+            "momento",
+            "crítico."
+          ],
+          "blanks": [
+            {
+              "tokenIndex": 2,
+              "word": "suerte",
+              "meaning": "luck",
+              "suit": "noun",
+              "tier": 2
+            },
+            {
+              "tokenIndex": 6,
+              "word": "crítico",
+              "meaning": "critical",
+              "suit": "adj",
+              "tier": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

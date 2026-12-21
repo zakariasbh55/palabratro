@@ -15,48 +15,39 @@
   <!-- TITLE SCREEN -->
   <section id="title-screen" class="screen active">
     <div class="title-card glass">
-      <div class="terminal-pill">SYS.BREACH // SPANISH v5</div>
+      <div class="terminal-pill">SYS.BREACH // SPANISH v6</div>
       <h1 class="logo-text">PALABRA<span>TRO</span></h1>
       <p class="title-sub">
-        Slot Spanish cards into live <strong>Sentence Blueprints</strong>, chain
-        <strong>Poker Combos</strong> &amp; <strong>Regional Modismos</strong>,
-        and multiply your score in <strong>Decode Rush</strong>.
+        Complete real <strong>Spanish Scenes</strong>, attach <strong>Regional Modismos</strong>
+        for poker combos, and spend <strong>Credits (₵)</strong> to decrypt words mid-hand.
       </p>
 
       <div class="suit-legend">
         <span class="badge suit-noun">● NOUN</span>
         <span class="badge suit-verb">▲ VERB</span>
         <span class="badge suit-adj">◆ ADJ</span>
-        <span class="badge suit-slang">★ MODISMO (WILD)</span>
+        <span class="badge suit-slang">★ MODISMO</span>
       </div>
 
       <div class="diff-label">DIFFICULTY MODE</div>
       <div id="diff-selector" class="diff-selector" role="group" aria-label="Difficulty Mode">
         <button type="button" class="diff-btn" data-diff="starter">
           <strong>STARTER</strong>
-          <span>Tiers 1–2</span>
+          <span>Easier Targets</span>
         </button>
         <button type="button" class="diff-btn active" data-diff="balanced">
           <strong>BALANCED</strong>
-          <span>Tiers 1–4</span>
+          <span>Standard Run</span>
         </button>
         <button type="button" class="diff-btn" data-diff="full">
-          <strong>FULL</strong>
-          <span>Tiers 1–5</span>
+          <strong>OVERCLOCK</strong>
+          <span>High Stakes</span>
         </button>
       </div>
 
-      <div id="ai-loader" class="ai-loader">
-        <div class="ai-loader-row">
-          <span id="ai-loader-label">Initializing ES→EN neural translator…</span>
-          <strong id="ai-loader-pct">0%</strong>
-        </div>
-        <div class="timer-track">
-          <div id="ai-loader-fill" class="timer-fill" style="width: 0%"></div>
-        </div>
-      </div>
+      <div id="scene-status" class="scene-status-pill">6 THEMED SCENES · INSTANT LOAD</div>
 
-      <button id="btn-start" class="btn btn-primary btn-lg" disabled>LOADING AI…</button>
+      <button id="btn-start" class="btn btn-primary btn-lg">JACK IN</button>
       <div id="title-best" class="best-line"></div>
     </div>
   </section>
@@ -69,15 +60,16 @@
         <div class="hud-node-wrap">
           <div class="node-tag">
             <span id="hud-node">NODE 1/6</span>
-            <span id="hud-node-name" class="node-name">GATEWAY-01</span>
+            <span id="hud-node-name" class="node-name">CAFÉ-01</span>
+            <span id="hud-scene-name" class="scene-chip">CAFÉ &amp; FOOD</span>
           </div>
           <div id="hud-boss-badge" class="boss-badge hidden"></div>
         </div>
 
         <div class="hud-actions">
-          <div class="credits-pill" title="Credits">₵<span id="hud-credits">0</span></div>
-          <button id="btn-deck" class="btn-icon" title="Deck & Study Log" aria-label="Open deck">DECK</button>
-          <button id="btn-rules" class="btn-icon" title="Hand Rankings" aria-label="Open rules">?</button>
+          <div class="credits-pill" title="Credits — Spend in shop or to decrypt words">₵<span id="hud-credits">0</span></div>
+          <button id="btn-deck" class="btn-icon" title="Study Log & Modismos" aria-label="Open study log">LOG</button>
+          <button id="btn-rules" class="btn-icon" title="How to Play & Ranks" aria-label="Open rules">?</button>
           <button id="btn-mute" class="btn-icon" title="Toggle Sound" aria-label="Toggle sound">SFX</button>
         </div>
       </div>
@@ -87,15 +79,15 @@
           <span class="label">BREACH</span>
           <span id="hud-score-text" class="value-cyan">0</span>
           <span class="divider">/</span>
-          <span id="hud-target-text" class="value-red">280</span>
+          <span id="hud-target-text" class="value-red">260</span>
         </div>
         <div class="resources-row">
           <div class="res-pill" title="Hands Remaining">
             <span>HND</span>
             <strong id="hud-hands" class="value-cyan">4</strong>
           </div>
-          <div class="res-pill" title="Discards Remaining">
-            <span>DSC</span>
+          <div class="res-pill" title="Redraws Remaining">
+            <span>RDR</span>
             <strong id="hud-discards" class="value-red">3</strong>
           </div>
         </div>
@@ -108,12 +100,12 @@
       </div>
     </header>
 
-    <!-- SENTENCE BLUEPRINT & SCORE PREVIEW -->
+    <!-- REAL SENTENCE CLOZE & PAID DECRYPT BAR -->
     <section class="composer-shell glass">
       <div class="preview-main">
         <div class="hand-title-wrap">
-          <div id="hand-name" class="hand-name">FILL THE BLUEPRINT</div>
-          <div id="template-tag" class="template-sub">3-SLOT CIPHER</div>
+          <div id="hand-name" class="hand-name">COMPLETE THE SENTENCE</div>
+          <div id="scene-sub" class="template-sub">SCENE: CAFÉ &amp; FOOD</div>
         </div>
         <div class="formula-box">
           <span id="hand-chips" class="chip-box">0</span>
@@ -122,19 +114,33 @@
         </div>
       </div>
 
-      <div id="template-board" class="template-board" aria-live="polite"></div>
+      <!-- Decrypted English Sentence Banner (Revealed for ₵2) -->
+      <div id="decrypted-en-banner" class="decrypted-banner hidden"></div>
 
-      <div class="template-bar">
-        <span id="template-hint" class="template-hint">Tap matching cards below to fill every slot</span>
-        <button id="btn-swap-template" class="btn-swap" type="button" title="Cycle to another sentence blueprint">↻ SWAP BLUEPRINT</button>
+      <!-- Interactive Cloze Sentence Board -->
+      <div id="sentence-board" class="template-board" aria-live="polite"></div>
+
+      <!-- Optional Modismo Flair Row -->
+      <div id="flair-row" class="flair-row"></div>
+
+      <!-- Paid Decrypt Controls -->
+      <div class="decrypt-bar">
+        <button id="btn-peek-card" class="btn-decrypt" type="button" title="Pay ₵1 to reveal a card's English meaning">
+          👁 PEEK WORD <strong>₵1</strong>
+        </button>
+        <button id="btn-peek-sentence" class="btn-decrypt amber" type="button" title="Pay ₵2 to reveal the full English sentence">
+          🔑 DECRYPT SENTENCE <strong>₵2</strong>
+        </button>
+      </div>
+
+      <div id="peek-banner" class="peek-banner hidden">
+        <span>PEEK MODE ACTIVE — Tap any card below to reveal its English meaning for ₵1</span>
+        <button id="btn-peek-cancel" type="button" class="btn-peek-x">CANCEL</button>
       </div>
 
       <div class="preview-meta">
         <div id="hand-tags" class="hand-tags"></div>
-        <div class="piles-info">
-          <span>DECK <strong id="deck-count">40</strong></span>
-          <span>DISC <strong id="discard-count">0</strong></span>
-        </div>
+        <div id="composer-hint" class="piles-info"></div>
       </div>
     </section>
 
@@ -151,7 +157,7 @@
         <button id="btn-clear" class="btn btn-ghost btn-sm">CLEAR</button>
       </div>
       <div class="action-row">
-        <button id="btn-discard" class="btn btn-danger" disabled>DISCARD</button>
+        <button id="btn-redraw" class="btn btn-danger">NEW HAND</button>
         <button id="btn-execute" class="btn btn-primary" disabled>
           EXECUTE (<span id="execute-count">0</span>/<span id="execute-total">3</span>)
         </button>
@@ -164,7 +170,7 @@
     <div class="modal glass mode-modal">
       <div class="mode-top-pills">
         <span class="terminal-pill amber">PHASE 2 // DECODE PROTOCOL</span>
-        <span id="mode-engine-badge" class="terminal-pill">NEURAL MT</span>
+        <span id="mode-fit-badge" class="terminal-pill">EXACT FIT</span>
       </div>
       <h2 class="modal-title">CHOOSE DECODE RISK</h2>
       <div id="mode-phrase-text" class="mode-phrase"></div>
@@ -173,9 +179,9 @@
         <button id="btn-mode-sentence" class="mode-card" type="button">
           <div class="mode-card-top">
             <strong>FULL SENTENCE</strong>
-            <span class="mode-mult value-cyan">UP TO ×1.90</span>
+            <span id="mode-sent-mult" class="mode-mult value-cyan">UP TO ×1.90</span>
           </div>
-          <p>1 fast check: translate the complete Spanish sentence you built.</p>
+          <p id="mode-sent-desc">1 fast check: pick the authentic English translation of this sentence.</p>
         </button>
 
         <button id="btn-mode-words" class="mode-card" type="button">
@@ -183,7 +189,7 @@
             <strong>WORD-BY-WORD</strong>
             <span class="mode-mult value-lime">HIGH BONUS</span>
           </div>
-          <p>Decode each played word individually (+0.30× each + Perfect streak).</p>
+          <p>Decode each played card individually (+0.30× each + Perfect streak).</p>
         </button>
 
         <button id="btn-mode-both" class="mode-card featured" type="button">
@@ -230,12 +236,12 @@
   <div id="result-overlay" class="overlay hidden">
     <div class="modal glass result-modal">
       <div class="terminal-pill">HAND RESOLVED</div>
-      <h2 id="result-hand-name" class="result-title">FLUSH</h2>
+      <h2 id="result-hand-name" class="result-title">EXACT FIT</h2>
 
       <div class="result-translation">
         <div id="result-phrase-es" class="trans-es"></div>
         <div id="result-phrase-en" class="trans-en"></div>
-        <div id="result-mt-tag" class="trans-meta"></div>
+        <div id="result-fit-note" class="trans-meta"></div>
       </div>
 
       <div id="result-breakdown" class="result-breakdown"></div>
@@ -264,12 +270,12 @@
       </div>
 
       <div class="shop-section">
-        <div class="section-label">RARE SPANISH DATA PACK</div>
+        <div class="section-label">REGIONAL MODISMOS (STREET FLAIR)</div>
         <div id="shop-cards" class="shop-grid"></div>
       </div>
 
       <div class="shop-section">
-        <div class="section-label">DECK MODIFICATION</div>
+        <div class="section-label">UPGRADE MODISMO OR SCENE WORD</div>
         <button id="shop-upgrade-btn" class="btn btn-upgrade btn-block">
           <span>APPLY CARD MOD (HOLO / NEON / GLASS)</span>
           <strong id="shop-upgrade-price">₵4</strong>
@@ -278,7 +284,7 @@
 
       <div class="shop-footer">
         <button id="shop-reroll-btn" class="btn btn-ghost">REROLL (₵2)</button>
-        <button id="btn-next-node" class="btn btn-primary">NEXT NODE →</button>
+        <button id="btn-next-node" class="btn btn-primary">NEXT SCENE →</button>
       </div>
     </div>
   </div>
@@ -287,21 +293,21 @@
   <div id="pick-overlay" class="overlay hidden">
     <div class="modal glass pick-modal">
       <h2 id="pick-title" class="modal-title">MOD A CARD</h2>
-      <p id="pick-subtitle" class="mono-dim">Choose 1 card from your deck to upgrade.</p>
+      <p id="pick-subtitle" class="mono-dim">Choose 1 card to enhance for the rest of your run.</p>
       <div id="pick-grid" class="pick-grid"></div>
       <button id="btn-pick-cancel" class="btn btn-ghost btn-block">CANCEL</button>
     </div>
   </div>
 
-  <!-- DECK & STUDY LOG OVERLAY -->
+  <!-- STUDY LOG & MODISMOS OVERLAY -->
   <div id="deck-overlay" class="overlay hidden">
     <div class="modal glass deck-modal">
       <div class="shop-header">
         <div>
-          <div class="terminal-pill">RUN DECK &amp; LEXICON</div>
-          <div id="deck-stats" class="mono-dim">40 cards</div>
+          <div class="terminal-pill">STUDY LOG &amp; MODISMOS</div>
+          <div id="deck-stats" class="mono-dim">0 words decrypted</div>
         </div>
-        <button id="deck-study-toggle" class="btn btn-ghost btn-sm">SHOW ALL MEANINGS</button>
+        <button id="deck-study-toggle" class="btn btn-ghost btn-sm">SHOW SCENE WORDS</button>
       </div>
       <div id="deck-list" class="deck-list"></div>
       <button id="btn-deck-close" class="btn btn-primary btn-block">CLOSE</button>
@@ -312,7 +318,7 @@
   <div id="rules-overlay" class="overlay hidden">
     <div class="modal glass rules-modal">
       <div class="terminal-pill">CIPHER MANUAL</div>
-      <h2 class="modal-title">BLUEPRINTS &amp; RANKS</h2>
+      <h2 class="modal-title">SCENES, DECRYPT &amp; RANKS</h2>
       <div class="rules-list">
         <div><strong>MODISMO ROYALE</strong><span>5 Modismos, Tiers 1–5</span><em>130 × 9</em></div>
         <div><strong>STRAIGHT FLUSH</strong><span>5 same suit, Tiers 1–5</span><em>105 × 8</em></div>
@@ -324,16 +330,16 @@
         <div><strong>THREE OF A KIND</strong><span>3 same difficulty tier</span><em>32 × 3</em></div>
         <div><strong>TWO PAIR</strong><span>2 + 2 matching tiers</span><em>26 × 2</em></div>
         <div><strong>PAIR</strong><span>2 same difficulty tier</span><em>16 × 2</em></div>
-        <div><strong>ORACIÓN</strong><span>Filled Blueprint base</span><em>10 × 1</em></div>
+        <div><strong>ORACIÓN</strong><span>Completed scene sentence</span><em>10 × 1</em></div>
       </div>
       <div class="rules-note">
-        <strong>SENTENCE BLUEPRINTS:</strong> Tap cards to snap them straight into the glowing slots. Articles (<em>el/la</em>), verb conjugations, and gender/plural endings adjust automatically!
+        <strong>REAL SPANISH SCENES:</strong> Each Firewall Node is a real-world scene (Café, Metro, Home, Work, Nightlife, Streets). Slot the right cards into the blanks for a huge <strong>EXACT FIT (+55 Chips / +3 Mult)</strong> bonus!
       </div>
       <div class="rules-note">
-        <strong>SWAP ANYTIME:</strong> Tap <strong>↻ SWAP BLUEPRINT</strong> to switch between 3-, 4-, and 5-slot sentences tailored to your current hand—hunt bigger 4–5 card Straights and Flushes.
+        <strong>PAID DECRYPT (₵):</strong> Stuck on a word? Tap <strong>👁 PEEK WORD (₵1)</strong> to reveal a card's English meaning on its face, or <strong>🔑 DECRYPT SENTENCE (₵2)</strong> to see the full English translation mid-hand.
       </div>
       <div class="rules-note">
-        <strong>REGIONAL VIBE:</strong> Modismos (★) fit their part-of-speech slots or any <strong>★ WILD</strong> slot. Play 2+ from the same country (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎) for bonus Chips, Mult, and a cultural fact!
+        <strong>STREET FLAIR (★):</strong> Tap up to 2 <strong>Modismos</strong> from your hand to attach regional slang to your sentence, push into 4–5 card poker hands, and trigger <strong>Country Vibes</strong> (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎)!
       </div>
       <button id="btn-rules-close" class="btn btn-primary btn-block">GOT IT</button>
     </div>
@@ -355,7 +361,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="words.js"></script>
-  <script src="translator.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
