@@ -15,12 +15,12 @@
   <!-- TITLE SCREEN -->
   <section id="title-screen" class="screen active">
     <div class="title-card glass">
-      <div class="terminal-pill">SYS.BREACH // SPANISH</div>
+      <div class="terminal-pill">SYS.BREACH // SPANISH v5</div>
       <h1 class="logo-text">PALABRA<span>TRO</span></h1>
       <p class="title-sub">
-        Compose Spanish sentences into poker combos by <strong>Difficulty Tier</strong>,
-        stack <strong>Regional Modismos</strong>, and choose your risk in
-        <strong>Decode Rush</strong>.
+        Slot Spanish cards into live <strong>Sentence Blueprints</strong>, chain
+        <strong>Poker Combos</strong> &amp; <strong>Regional Modismos</strong>,
+        and multiply your score in <strong>Decode Rush</strong>.
       </p>
 
       <div class="suit-legend">
@@ -108,10 +108,13 @@
       </div>
     </header>
 
-    <!-- LIVE PHRASE COMPOSER & SCORE PREVIEW -->
+    <!-- SENTENCE BLUEPRINT & SCORE PREVIEW -->
     <section class="composer-shell glass">
       <div class="preview-main">
-        <div id="hand-name" class="hand-name">BUILD A SPANISH PHRASE</div>
+        <div class="hand-title-wrap">
+          <div id="hand-name" class="hand-name">FILL THE BLUEPRINT</div>
+          <div id="template-tag" class="template-sub">3-SLOT CIPHER</div>
+        </div>
         <div class="formula-box">
           <span id="hand-chips" class="chip-box">0</span>
           <span class="times">×</span>
@@ -119,16 +122,12 @@
         </div>
       </div>
 
-      <div id="phrase-preview" class="phrase-preview empty">
-        <span class="phrase-placeholder">Tap cards &amp; connectors below to compose…</span>
-      </div>
+      <div id="template-board" class="template-board" aria-live="polite"></div>
 
-      <div id="phrase-status-row" class="phrase-status-row hidden">
-        <span id="phrase-status" class="phrase-status"></span>
-        <button id="btn-fix-order" class="btn-fix hidden" type="button">FIX ORDER</button>
+      <div class="template-bar">
+        <span id="template-hint" class="template-hint">Tap matching cards below to fill every slot</span>
+        <button id="btn-swap-template" class="btn-swap" type="button" title="Cycle to another sentence blueprint">↻ SWAP BLUEPRINT</button>
       </div>
-
-      <div id="connector-tray" class="connector-tray" aria-label="Free Spanish connectors"></div>
 
       <div class="preview-meta">
         <div id="hand-tags" class="hand-tags"></div>
@@ -154,7 +153,7 @@
       <div class="action-row">
         <button id="btn-discard" class="btn btn-danger" disabled>DISCARD</button>
         <button id="btn-execute" class="btn btn-primary" disabled>
-          EXECUTE (<span id="execute-count">0</span>/5)
+          EXECUTE (<span id="execute-count">0</span>/<span id="execute-total">3</span>)
         </button>
       </div>
     </footer>
@@ -313,28 +312,28 @@
   <div id="rules-overlay" class="overlay hidden">
     <div class="modal glass rules-modal">
       <div class="terminal-pill">CIPHER MANUAL</div>
-      <h2 class="modal-title">RANKS &amp; GRAMMAR</h2>
+      <h2 class="modal-title">BLUEPRINTS &amp; RANKS</h2>
       <div class="rules-list">
         <div><strong>MODISMO ROYALE</strong><span>5 Modismos, Tiers 1–5</span><em>130 × 9</em></div>
-        <div><strong>STRAIGHT FLUSH</strong><span>Same suit, Tiers 1–5</span><em>105 × 8</em></div>
-        <div><strong>FOUR OF A KIND</strong><span>4 same difficulty tier</span><em>65 × 7</em></div>
-        <div><strong>FULL HOUSE</strong><span>3 + 2 matching tiers</span><em>48 × 5</em></div>
-        <div><strong>SLANG FLUSH</strong><span>5 Modismo cards</span><em>60 × 5</em></div>
-        <div><strong>FLUSH</strong><span>5 same suit (Slang=Wild)</span><em>40 × 4</em></div>
-        <div><strong>STRAIGHT</strong><span>Difficulty ladder 1–2–3–4–5</span><em>38 × 4</em></div>
+        <div><strong>STRAIGHT FLUSH</strong><span>5 same suit, Tiers 1–5</span><em>105 × 8</em></div>
+        <div><strong>FOUR OF A KIND</strong><span>4 same difficulty tier</span><em>68 × 7</em></div>
+        <div><strong>FULL HOUSE</strong><span>3 + 2 matching tiers</span><em>52 × 5</em></div>
+        <div><strong>SLANG FLUSH</strong><span>4–5 Modismo cards</span><em>60 × 5</em></div>
+        <div><strong>FLUSH</strong><span>4–5 same suit (Slang=Wild)</span><em>40 × 4</em></div>
+        <div><strong>STRAIGHT</strong><span>4–5 consecutive tiers</span><em>38 × 4</em></div>
         <div><strong>THREE OF A KIND</strong><span>3 same difficulty tier</span><em>32 × 3</em></div>
-        <div><strong>TWO PAIR</strong><span>2 + 2 matching tiers</span><em>24 × 2</em></div>
-        <div><strong>PAIR</strong><span>2 same difficulty tier</span><em>14 × 2</em></div>
-        <div><strong>HIGH PHRASE</strong><span>Any valid Spanish phrase</span><em>8 × 1</em></div>
+        <div><strong>TWO PAIR</strong><span>2 + 2 matching tiers</span><em>26 × 2</em></div>
+        <div><strong>PAIR</strong><span>2 same difficulty tier</span><em>16 × 2</em></div>
+        <div><strong>ORACIÓN</strong><span>Filled Blueprint base</span><em>10 × 1</em></div>
       </div>
       <div class="rules-note">
-        <strong>SMART HANDS:</strong> Every draw and discard guarantees at least <em>2 Nouns, 2 Verbs, and 2 Adjectives</em> so you can always compose a sentence.
+        <strong>SENTENCE BLUEPRINTS:</strong> Tap cards to snap them straight into the glowing slots. Articles (<em>el/la</em>), verb conjugations, and gender/plural endings adjust automatically!
       </div>
       <div class="rules-note">
-        <strong>SPANISH ORDER:</strong> Place Adjectives <em>after</em> Nouns (<em>el carro rápido</em>). Use free connectors above your hand, or tap <strong>FIX ORDER</strong> anytime. Complete sentences earn <strong>ORACIÓN (+45 Chips / +3 Mult)</strong>.
+        <strong>SWAP ANYTIME:</strong> Tap <strong>↻ SWAP BLUEPRINT</strong> to switch between 3-, 4-, and 5-slot sentences tailored to your current hand—hunt bigger 4–5 card Straights and Flushes.
       </div>
       <div class="rules-note">
-        <strong>REGIONAL VIBE:</strong> Play 2+ Modismos from the same country (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎) for bonus Chips, Mult, and a cultural fact!
+        <strong>REGIONAL VIBE:</strong> Modismos (★) fit their part-of-speech slots or any <strong>★ WILD</strong> slot. Play 2+ from the same country (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎) for bonus Chips, Mult, and a cultural fact!
       </div>
       <button id="btn-rules-close" class="btn btn-primary btn-block">GOT IT</button>
     </div>

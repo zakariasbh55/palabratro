@@ -1,4 +1,4 @@
-// Spanish vocabulary & regional modismos deck for PALABRATRO v4
+// Spanish vocabulary, regional modismos & Sentence Blueprints for PALABRATRO v5
 // Ranks = Difficulty Tiers (1 = Easy -> 5 = Advanced)
 
 const SUIT_META = {
@@ -10,25 +10,324 @@ const SUIT_META = {
 
 const TIER_CHIPS = { 1: 8, 2: 16, 3: 26, 4: 38, 5: 52 };
 
-const CONNECTORS = [
-  { id: "yo",       label: "yo",       es: "yo",       en: "I",     kind: "pron",   person: "yo",    gender: "m", number: "s" },
-  { id: "tu",       label: "tú",       es: "tú",       en: "you",   kind: "pron",   person: "tu",    gender: "m", number: "s" },
-  { id: "el_pron",  label: "él",       es: "él",       en: "he",    kind: "pron",   person: "el",    gender: "m", number: "s" },
-  { id: "ella",     label: "ella",     es: "ella",     en: "she",   kind: "pron",   person: "el",    gender: "f", number: "s" },
-  { id: "nosotros", label: "nosotros", es: "nosotros", en: "we",    kind: "pron",   person: "nos",   gender: "m", number: "p" },
-  { id: "ellos",    label: "ellos",    es: "ellos",    en: "they",  kind: "pron",   person: "ellos", gender: "m", number: "p" },
-  { id: "ellas",    label: "ellas",    es: "ellas",    en: "they",  kind: "pron",   person: "ellos", gender: "f", number: "p" },
-  { id: "no",       label: "no",       es: "no",       en: "not",   kind: "neg" },
-  { id: "el",       label: "el / la",  es: "el",       en: "the",   kind: "art" },
-  { id: "un",       label: "un / una", es: "un",       en: "a",     kind: "art" },
-  { id: "es",       label: "es",       es: "es",       en: "is",    kind: "copula" },
-  { id: "esta",     label: "está",     es: "está",     en: "is",    kind: "copula" },
-  { id: "muy",      label: "muy",      es: "muy",      en: "very",  kind: "adv" },
-  { id: "con",      label: "con",      es: "con",      en: "with",  kind: "prep" },
-  { id: "en",       label: "en",       es: "en",       en: "in",    kind: "prep" },
-  { id: "para",     label: "para",     es: "para",     en: "for",   kind: "prep" },
-  { id: "de",       label: "de",       es: "de",       en: "of",    kind: "prep" },
-  { id: "y",        label: "y",        es: "y",        en: "and",   kind: "conj" },
+// === SENTENCE BLUEPRINTS ("MAD LIBS" TEMPLATES) ===
+// Slot types: "noun", "verb", "adj", "slang" (modismo), "any" (wild)
+// Auto-grammar handles articles (def/indef), verb conjugations, and adj gender/plurality!
+const SENTENCE_TEMPLATES = [
+  // --- 3-SLOT BLUEPRINTS (Fast & Punchy) ---
+  {
+    id: "quiero_v_n_a",
+    name: "MISSION BRIEF",
+    parts: [
+      { es: "Hoy quiero", en: "Today I want" },
+      { slot: 0, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 1, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "el_n_es_a_v",
+    name: "STREET REPORT",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "adj", ref: 0, label: "ADJ" },
+      { es: "siempre", en: "always" },
+      { slot: 2, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { es: "en la noche.", en: "at night." },
+    ],
+  },
+  {
+    id: "yo_v_con_n_a",
+    name: "NIGHT RUN",
+    parts: [
+      { es: "Yo", en: "I" },
+      { slot: 0, type: "verb", conj: "yo", label: "VERB" },
+      { es: "con", en: "with" },
+      { slot: 1, type: "noun", art: "indef", label: "NOUN" },
+      { es: "muy", en: "very" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "nunca_v_n_a",
+    name: "NO TRACE",
+    parts: [
+      { es: "Nunca debemos", en: "We should never" },
+      { slot: 0, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 1, type: "noun", art: "def", label: "NOUN" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "ella_v_n_a",
+    name: "GHOST PROTOCOL",
+    parts: [
+      { es: "Ella", en: "She" },
+      { slot: 0, type: "verb", conj: "el", label: "VERB" },
+      { es: "sin", en: "without" },
+      { slot: 1, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "mi_n_v_n",
+    name: "DOUBLE NOUN",
+    parts: [
+      { es: "En", en: "In" },
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { es: "nosotros", en: "we" },
+      { slot: 1, type: "verb", conj: "nos", label: "VERB" },
+      { slot: 2, type: "noun", art: "indef", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "n_y_n_son_a",
+    name: "DUO SCAN",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { es: "y", en: "and" },
+      { slot: 1, type: "noun", art: "def", label: "NOUN" },
+      { es: "son demasiado", en: "are too" },
+      { slot: 2, type: "adj", num: "p", label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "tu_v_y_v_n",
+    name: "DOUBLE ACTION",
+    parts: [
+      { es: "Tú", en: "You" },
+      { slot: 0, type: "verb", conj: "tu", label: "VERB" },
+      { es: "y luego", en: "and then" },
+      { slot: 1, type: "verb", conj: "tu", label: "VERB" },
+      { slot: 2, type: "noun", art: "def", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "que_a_y_a_n",
+    name: "NEON CRITIQUE",
+    parts: [
+      { es: "¡Qué", en: "What a" },
+      { slot: 0, type: "noun", art: null, label: "NOUN" },
+      { es: "tan", en: "so" },
+      { slot: 1, type: "adj", ref: 0, label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 2, type: "adj", ref: 0, label: "ADJ" },
+      { es: "!", en: "!", punct: true },
+    ],
+  },
+  {
+    id: "slang_v_n",
+    name: "STREET CALL",
+    parts: [
+      { es: "Oye,", en: "Hey," },
+      { slot: 0, type: "slang", label: "★ MODISMO" },
+      { es: ", vamos a", en: ", let's", punctLeft: true },
+      { slot: 1, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 2, type: "noun", art: "def", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+
+  // --- 4-SLOT BLUEPRINTS (Great for Mini-Flush, Mini-Straight, Two Pair, Quads) ---
+  {
+    id: "4_n_a_v_n",
+    name: "FULL BREACH",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "adj", ref: 0, label: "ADJ" },
+      { slot: 2, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { slot: 3, type: "noun", art: "indef", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_yo_v_n_a_y_a",
+    name: "STYLE CHECK",
+    parts: [
+      { es: "Yo quiero", en: "I want" },
+      { slot: 0, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 1, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "adj", ref: 1, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_ellos_v_n_con_n_a",
+    name: "CREW HEIST",
+    parts: [
+      { es: "Ellos", en: "They" },
+      { slot: 0, type: "verb", conj: "ellos", label: "VERB" },
+      { slot: 1, type: "noun", art: "def", label: "NOUN" },
+      { es: "con", en: "with" },
+      { slot: 2, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 3, type: "adj", ref: 2, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_nos_v_y_v_n_a",
+    name: "COMBO SCRIPT",
+    parts: [
+      { es: "Nosotros", en: "We" },
+      { slot: 0, type: "verb", conj: "nos", label: "VERB" },
+      { es: "y", en: "and" },
+      { slot: 1, type: "verb", conj: "nos", label: "VERB" },
+      { slot: 2, type: "noun", art: "def", label: "NOUN" },
+      { slot: 3, type: "adj", ref: 2, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_slang_n_v_a",
+    name: "BARRIO SIGNAL",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { es: "muy", en: "very" },
+      { slot: 2, type: "adj", ref: 0, label: "ADJ" },
+      { es: "— ¡", en: "—" },
+      { slot: 3, type: "slang", label: "★ MODISMO" },
+      { es: "!", en: "!", punct: true },
+    ],
+  },
+  {
+    id: "4_wild_v_n_a",
+    name: "OVERCLOCK",
+    parts: [
+      { es: "En el futuro,", en: "In the future," },
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { es: "algo", en: "something" },
+      { slot: 2, type: "adj", gender: "m", num: "s", label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "any", label: "★ ANY" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_all_nouns_list",
+    name: "DATA CARGO",
+    parts: [
+      { es: "En mi mochila llevo", en: "In my backpack I carry" },
+      { slot: 0, type: "noun", art: "indef", label: "NOUN" },
+      { es: ",", en: ",", punct: true },
+      { slot: 1, type: "noun", art: "indef", label: "NOUN" },
+      { es: ",", en: ",", punct: true },
+      { slot: 2, type: "noun", art: "indef", label: "NOUN" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "noun", art: "indef", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_all_verbs_plan",
+    name: "ACTION CHAIN",
+    parts: [
+      { es: "Mi plan es", en: "My plan is" },
+      { slot: 0, type: "verb", conj: "inf", label: "VERB" },
+      { es: ",", en: ",", punct: true },
+      { slot: 1, type: "verb", conj: "inf", label: "VERB" },
+      { es: ",", en: ",", punct: true },
+      { slot: 2, type: "verb", conj: "inf", label: "VERB" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "verb", conj: "inf", label: "VERB" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "4_all_adjs_vibe",
+    name: "SYSTEM VIBE",
+    parts: [
+      { es: "Esta ciudad es", en: "This city is" },
+      { slot: 0, type: "adj", gender: "f", num: "s", label: "ADJ" },
+      { es: ",", en: ",", punct: true },
+      { slot: 1, type: "adj", gender: "f", num: "s", label: "ADJ" },
+      { es: ",", en: ",", punct: true },
+      { slot: 2, type: "adj", gender: "f", num: "s", label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "adj", gender: "f", num: "s", label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+
+  // --- 5-SLOT BLUEPRINTS (Max Payout: Full House, 5-Card Straight, Flush) ---
+  {
+    id: "5_mega_story",
+    name: "5-SLOT CYBER STORY",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "adj", ref: 0, label: "ADJ" },
+      { slot: 2, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { slot: 3, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 4, type: "adj", ref: 3, label: "ADJ" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "5_mega_action",
+    name: "5-SLOT HEIST",
+    parts: [
+      { es: "Hoy quiero", en: "Today I want" },
+      { slot: 0, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 1, type: "noun", art: "def", label: "NOUN" },
+      { slot: 2, type: "adj", ref: 1, label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 3, type: "verb", conj: "inf", label: "VERB" },
+      { slot: 4, type: "noun", art: "indef", label: "NOUN" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
+  {
+    id: "5_mega_slang",
+    name: "5-SLOT STREET VIP",
+    parts: [
+      { slot: 0, type: "noun", art: "def", label: "NOUN" },
+      { slot: 1, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { slot: 2, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 3, type: "adj", ref: 2, label: "ADJ" },
+      { es: "— ¡", en: "—" },
+      { slot: 4, type: "slang", label: "★ MODISMO" },
+      { es: "!", en: "!", punct: true },
+    ],
+  },
+  {
+    id: "5_mega_double_slang",
+    name: "5-SLOT REGIONAL",
+    parts: [
+      { slot: 0, type: "slang", label: "★ MODISMO" },
+      { es: ":", en: ":", punct: true },
+      { slot: 1, type: "noun", art: "def", label: "NOUN" },
+      { slot: 2, type: "verb", conj: "el", ref: 1, label: "VERB" },
+      { slot: 3, type: "adj", ref: 1, label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 4, type: "slang", label: "★ MODISMO" },
+      { es: "!", en: "!", punct: true },
+    ],
+  },
+  {
+    id: "5_mega_wild",
+    name: "5-SLOT FREEWAY",
+    parts: [
+      { es: "Anoche", en: "Last night" },
+      { slot: 0, type: "noun", art: "indef", label: "NOUN" },
+      { slot: 1, type: "verb", conj: "el", ref: 0, label: "VERB" },
+      { es: "con", en: "with" },
+      { slot: 2, type: "noun", art: "def", label: "NOUN" },
+      { slot: 3, type: "adj", ref: 2, label: "ADJ" },
+      { es: "y", en: "and" },
+      { slot: 4, type: "any", label: "★ ANY" },
+      { es: ".", en: ".", punct: true },
+    ],
+  },
 ];
 
 const REGION_META = {
@@ -133,7 +432,7 @@ const ALL_WORDS = [
   { word: "automático", fem: "automática", meaning: "automatic", suit: "adj", tier: 4, pool: "shop",    note: "Self-running" },
   { word: "oculto",     fem: "oculta",     meaning: "hidden",    suit: "adj", tier: 5, pool: "shop",    note: "Concealed" },
 
-  // === MODISMOS / REGIONAL SLANG (pos = grammar role used in strict validation) ===
+  // === MODISMOS / REGIONAL SLANG ===
   { word: "che",           meaning: "hey buddy",        suit: "slang", pos: "expr", tier: 1, region: "AR",    pool: "starter", note: "Argentina greeting" },
   { word: "chido",         meaning: "cool",             suit: "slang", pos: "adj",  tier: 1, region: "MX",    pool: "starter", note: "Mexico — awesome", fem: "chida" },
   { word: "chamba",        meaning: "job / hustle",     suit: "slang", pos: "noun", tier: 2, region: "MX",    pool: "starter", note: "Mexico — work", gender: "f", number: "s" },
@@ -155,7 +454,7 @@ const ALL_WORDS = [
 const IMPLANTS_POOL = [
   { id: "callejero",    name: "CALLEJERO CHIP", cost: 5, desc: "Each Modismo played gives +3 Mult." },
   { id: "regional_amp", name: "BORDER SIGNAL",  cost: 6, desc: "Regional Vibe Bonuses add +45 Chips & +3 Mult." },
-  { id: "sintax_mod",   name: "GRAMMAR CORTEX", cost: 6, desc: "Full Sentences (ORACIÓN) add +40 Chips & +2 Mult." },
+  { id: "sintax_mod",   name: "GRAMMAR CORTEX", cost: 6, desc: "Completed Blueprints add +40 Chips & +2 Mult." },
   { id: "verb_drive",   name: "VERB OVERDRIVE", cost: 5, desc: "Each Verb played gives +24 Chips." },
   { id: "noun_cache",   name: "DATA ARCHIVE",   cost: 5, desc: "Each Noun played gives +20 Chips & +1 Mult." },
   { id: "adj_prism",    name: "NEON PRISM",     cost: 6, desc: "Each Adjective played gives +2 Mult." },
