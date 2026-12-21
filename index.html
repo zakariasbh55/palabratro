@@ -18,7 +18,7 @@
       <div class="terminal-pill">SYS.BREACH // SPANISH</div>
       <h1 class="logo-text">PALABRA<span>TRO</span></h1>
       <p class="title-sub">
-        Compose Spanish phrases into poker combos by <strong>Difficulty Tier</strong>,
+        Compose Spanish sentences into poker combos by <strong>Difficulty Tier</strong>,
         stack <strong>Regional Modismos</strong>, and choose your risk in
         <strong>Decode Rush</strong>.
       </p>
@@ -30,7 +30,33 @@
         <span class="badge suit-slang">★ MODISMO (WILD)</span>
       </div>
 
-      <button id="btn-start" class="btn btn-primary btn-lg">JACK IN</button>
+      <div class="diff-label">DIFFICULTY MODE</div>
+      <div id="diff-selector" class="diff-selector" role="group" aria-label="Difficulty Mode">
+        <button type="button" class="diff-btn" data-diff="starter">
+          <strong>STARTER</strong>
+          <span>Tiers 1–2</span>
+        </button>
+        <button type="button" class="diff-btn active" data-diff="balanced">
+          <strong>BALANCED</strong>
+          <span>Tiers 1–4</span>
+        </button>
+        <button type="button" class="diff-btn" data-diff="full">
+          <strong>FULL</strong>
+          <span>Tiers 1–5</span>
+        </button>
+      </div>
+
+      <div id="ai-loader" class="ai-loader">
+        <div class="ai-loader-row">
+          <span id="ai-loader-label">Initializing ES→EN neural translator…</span>
+          <strong id="ai-loader-pct">0%</strong>
+        </div>
+        <div class="timer-track">
+          <div id="ai-loader-fill" class="timer-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-lg" disabled>LOADING AI…</button>
       <div id="title-best" class="best-line"></div>
     </div>
   </section>
@@ -61,7 +87,7 @@
           <span class="label">BREACH</span>
           <span id="hud-score-text" class="value-cyan">0</span>
           <span class="divider">/</span>
-          <span id="hud-target-text" class="value-red">250</span>
+          <span id="hud-target-text" class="value-red">280</span>
         </div>
         <div class="resources-row">
           <div class="res-pill" title="Hands Remaining">
@@ -137,7 +163,10 @@
   <!-- DECODE MODE CHOICE OVERLAY -->
   <div id="mode-overlay" class="overlay hidden">
     <div class="modal glass mode-modal">
-      <div class="terminal-pill amber">PHASE 2 // DECODE PROTOCOL</div>
+      <div class="mode-top-pills">
+        <span class="terminal-pill amber">PHASE 2 // DECODE PROTOCOL</span>
+        <span id="mode-engine-badge" class="terminal-pill">NEURAL MT</span>
+      </div>
       <h2 class="modal-title">CHOOSE DECODE RISK</h2>
       <div id="mode-phrase-text" class="mode-phrase"></div>
 
@@ -145,9 +174,9 @@
         <button id="btn-mode-sentence" class="mode-card" type="button">
           <div class="mode-card-top">
             <strong>FULL SENTENCE</strong>
-            <span class="mode-mult value-cyan">UP TO ×1.85</span>
+            <span class="mode-mult value-cyan">UP TO ×1.90</span>
           </div>
-          <p>1 fast check: translate the complete Spanish phrase you built.</p>
+          <p>1 fast check: translate the complete Spanish sentence you built.</p>
         </button>
 
         <button id="btn-mode-words" class="mode-card" type="button">
@@ -207,6 +236,7 @@
       <div class="result-translation">
         <div id="result-phrase-es" class="trans-es"></div>
         <div id="result-phrase-en" class="trans-en"></div>
+        <div id="result-mt-tag" class="trans-meta"></div>
       </div>
 
       <div id="result-breakdown" class="result-breakdown"></div>
@@ -269,7 +299,7 @@
     <div class="modal glass deck-modal">
       <div class="shop-header">
         <div>
-          <div class="terminal-pill">SPANISH LEXICON</div>
+          <div class="terminal-pill">RUN DECK &amp; LEXICON</div>
           <div id="deck-stats" class="mono-dim">40 cards</div>
         </div>
         <button id="deck-study-toggle" class="btn btn-ghost btn-sm">SHOW ALL MEANINGS</button>
@@ -298,13 +328,13 @@
         <div><strong>HIGH PHRASE</strong><span>Any valid Spanish phrase</span><em>8 × 1</em></div>
       </div>
       <div class="rules-note">
-        <strong>DIFFICULTY TIERS (1–5):</strong> Harder words pay more Chips (T1: 8, T2: 16, T3: 26, T4: 38, T5: 52).
+        <strong>SMART HANDS:</strong> Every draw and discard guarantees at least <em>2 Nouns, 2 Verbs, and 2 Adjectives</em> so you can always compose a sentence.
       </div>
       <div class="rules-note">
-        <strong>SPANISH ORDER:</strong> Place Adjectives <em>after</em> Nouns (<em>el carro rápido</em>). Use free connectors above your hand, or tap <strong>FIX ORDER</strong> anytime. Complete <em>Noun + Verb + Adj/Object</em> sentences earn <strong>ORACIÓN (+45 Chips / +3 Mult)</strong>.
+        <strong>SPANISH ORDER:</strong> Place Adjectives <em>after</em> Nouns (<em>el carro rápido</em>). Use free connectors above your hand, or tap <strong>FIX ORDER</strong> anytime. Complete sentences earn <strong>ORACIÓN (+45 Chips / +3 Mult)</strong>.
       </div>
       <div class="rules-note">
-        <strong>REGIONAL VIBE:</strong> Play 2+ Modismos from the same country (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎) for bonus Chips, Mult, and a country cultural fact!
+        <strong>REGIONAL VIBE:</strong> Play 2+ Modismos from the same country (🇲🇽 🇨🇴 🇦🇷 🇨🇱 🌎) for bonus Chips, Mult, and a cultural fact!
       </div>
       <button id="btn-rules-close" class="btn btn-primary btn-block">GOT IT</button>
     </div>
@@ -326,6 +356,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="words.js"></script>
+  <script src="translator.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

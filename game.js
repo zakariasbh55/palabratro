@@ -49,7 +49,13 @@
     fail:     () => beep(230, 0.22, "sawtooth", 0.06, 88),
   };
 
-  // === CONSTANTS & NODE LADDER ===
+  // === CONSTANTS & DIFFICULTY MODES ===
+  const DIFF_MODES = {
+    starter:  { id: "starter",  label: "STARTER (T1–2)",  maxTier: 2, targetScale: 0.8 },
+    balanced: { id: "balanced", label: "BALANCED (T1–4)", maxTier: 4, targetScale: 1.0 },
+    full:     { id: "full",     label: "FULL (T1–5)",     maxTier: 5, targetScale: 1.0 },
+  };
+
   const BASE_NODES = [
     { name: "GATEWAY-01",  target: 280,  reward: 6,  bossRule: "none",         bossLabel: "" },
     { name: "PROXY-02",    target: 620,  reward: 7,  bossRule: "none",         bossLabel: "" },
@@ -70,8 +76,14 @@
   const MAX_CONNS = 5;
   const MAX_IMPLANTS = 4;
 
-  // === STATE ===
+  // === GLOBAL APP & RUN STATE ===
   let uidCounter = 1;
+  let runCounter = 0;
+  let wordBank = ALL_WORDS.slice();
+  let selectedDiff = "balanced";
+  let bootReady = false;
+  let busyMT = false;
+
   let state = null;
   let pendingExecution = null;
   let decodeState = null;
@@ -85,8 +97,8 @@
   function loadStorage() {
     try {
       return {
-        bestScore: Number(localStorage.getItem("palabratro_v2_best_score") || 0),
-        bestNode: Number(localStorage.getItem("palabratro_v2_best_node") || 0),
+        bestScore: Number(localStorage.getItem("palabratro_v3_best_score") || 0),
+        bestNode: Number(localStorage.getItem("palabratro_v3_best_node") || 0),
       };
     } catch {
       return { bestScore: 0, bestNode: 0 };
@@ -96,8 +108,8 @@
   function saveRecord(score, nodeIdx) {
     try {
       const prev = loadStorage();
-      if (score > prev.bestScore) localStorage.setItem("palabratro_v2_best_score", String(score));
-      if (nodeIdx > prev.bestNode) localStorage.setItem("palabratro_v2_best_node", String(nodeIdx));
+      if (score > prev.bestScore) localStorage.setItem("palabratro_v3_best_score", String(score));
+      if (nodeIdx > prev.bestNode) localStorage.setItem("palabratro_v3_best_node", String(nodeIdx));
     } catch {}
   }
 
@@ -123,9 +135,14 @@
   }
 
   function getNodeConfig(nodeIndex) {
-    if (nodeIndex < BASE_NODES.length) return BASE_NODES[nodeIndex];
+    const scale = DIFF_MODES[state ? state.difficulty : selectedDiff].targetScale;
+    if (nodeIndex < BASE_NODES.length) {
+      const b = BASE_NODES[nodeIndex];
+      return { ...b, target: Math.round((b.target * scale) / 10) * 10 };
+    }
     const extra = nodeIndex - BASE_NODES.length + 1;
-    const target = Math.round((BASE_NODES[BASE_NODES.length - 1].target * Math.pow(1.55, extra)) / 50) * 50;
+    const baseMax = BASE_NODES[BASE_NODES.length - 1].target * scale;
+    const target = Math.round((baseMax * Math.pow(1.55, extra)) / 50) * 50;
     const boss = BOSS_ROTATION[(extra - 1) % BOSS_ROTATION.length];
     return {
       name: `OVERCLOCK-0${extra}`,
@@ -163,14 +180,192 @@
     function step(now) {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      const val = Math.round(targetVal * eased);
-      el.textContent = `${prefix}${val.toLocaleString()}`;
+      el.textContent = `${prefix}${Math.round(targetVal * eased).toLocaleString()}`;
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
 
-  // === SPANISH PHRASE ENGINE (VALIDATION + TRANSLATION) ===
+  // === MASSIVE LEXICON LOADER & ON-DEVICE NEURAL PRELOADER ===
+  function updateLoaderUI(pct, label, isDone = false) {
+    $("ai-loader-pct").textContent = `${pct}%`;
+    $("ai-loader-label").textContent = label;
+    $("ai-loader-fill").style.width = `${pct}%`;
+    if (isDone) $("ai-loader").classList.add("ready");
+  }
+
+  async function loadWordDatabase() {
+    const curatedMap = new Map();
+    for (const w of ALL_WORDS) curatedMap.set(w.word.toLowerCase(), w);
+
+    try {
+      const res = await fetch("data/words.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      const merged = ALL_WORDS.slice();
+      const list = Array.isArray(payload.words) ? payload.words : [];
+
+      for (const item of list) {
+        if (!item || !item.word) continue;
+        const key = item.word.toLowerCase();
+        if (curatedMap.has(key)) continue;
+        merged.push({
+          word: item.word,
+          meaning: item.meaning || "",
+          suit: SUIT_META[item.suit] ? item.suit : "noun",
+          tier: Math.min(5, Math.max(1, Number(item.tier) || 3)),
+          pool: item.pool || "starter",
+          note: item.note || SUIT_META[item.suit]?.label || "Spanish",
+          region: item.region || null,
+        });
+      }
+      wordBank = merged;
+    } catch (err) {
+      console.warn("Using built-in words.js lexicon (data/words.json unavailable):", err);
+      wordBank = ALL_WORDS.slice();
+    }
+  }
+
+  async function bootApp() {
+    updateLoaderUI(4, "Loading Spanish lexicon…");
+    await loadWordDatabase();
+
+    const translator = window.PalabratroTranslator;
+    if (translator) {
+      await translator.init(({ pct, label }) => {
+        updateLoaderUI(pct, label, false);
+      });
+    }
+
+    const aiOnline = translator && translator.isReady();
+    const usableCount = aiOnline
+      ? wordBank.length
+      : wordBank.filter((w) => w.meaning && w.meaning.trim()).length;
+
+    updateLoaderUI(
+      100,
+      aiOnline
+        ? `Neural MT online · ${usableCount.toLocaleString()} words ready`
+        : `Offline engine · ${usableCount.toLocaleString()} words ready`,
+      true
+    );
+
+    bootReady = true;
+    const startBtn = $("btn-start");
+    startBtn.disabled = false;
+    startBtn.textContent = "JACK IN";
+  }
+
+  async function ensureCardMeaning(card) {
+    if (card.meaning && card.meaning.trim()) return card.meaning;
+    const translator = window.PalabratroTranslator;
+    if (!translator || !translator.isReady()) {
+      card.meaning = card.word;
+      return card.meaning;
+    }
+    const raw = await translator.translate(card.word, card.word);
+    const cleaned = raw.replace(/[.!?¡¿]+$/g, "").trim().toLowerCase();
+    card.meaning = cleaned || card.word;
+    return card.meaning;
+  }
+
+  async function warmDeckMeanings(myRunId) {
+    const translator = window.PalabratroTranslator;
+    if (!translator || !translator.isReady() || !state) return;
+
+    // Prioritize current hand first, then rest of run deck
+    const queue = [
+      ...state.hand,
+      ...state.deck.filter((c) => !state.hand.some((h) => h.uid === c.uid)),
+    ];
+
+    for (const card of queue) {
+      if (myRunId !== runCounter || !state) return;
+      if (!card.meaning) {
+        await ensureCardMeaning(card);
+        await new Promise((r) => setTimeout(r, 15));
+      }
+    }
+  }
+
+  // Sample a fresh, balanced 40-card run deck from the 5,000+ lexicon
+  function sampleRunDeck(diffId) {
+    const maxTier = DIFF_MODES[diffId].maxTier;
+    const aiOnline = window.PalabratroTranslator && window.PalabratroTranslator.isReady();
+    const eligible = wordBank.filter((w) => aiOnline || (w.meaning && w.meaning.trim()));
+
+    const deck = [];
+    const used = new Set();
+
+    function pickForSuit(suit, count) {
+      // Blend ~35% curated words (for rich variety) with ~65% bulk lexicon
+      const inTier = shuffle(eligible.filter((w) => w.suit === suit && w.tier <= maxTier && !used.has(w.word)));
+      const curated = inTier.filter((w) => w.meaning && w.meaning.trim());
+      const bulk = inTier.filter((w) => !w.meaning || !w.meaning.trim());
+
+      const picked = [];
+      const wantCurated = suit === "slang" ? count : Math.min(curated.length, Math.ceil(count * 0.35));
+      for (const w of curated.slice(0, wantCurated)) {
+        picked.push(w);
+        used.add(w.word);
+      }
+      for (const w of bulk) {
+        if (picked.length >= count) break;
+        picked.push(w);
+        used.add(w.word);
+      }
+      for (const w of curated) {
+        if (picked.length >= count) break;
+        if (!used.has(w.word)) {
+          picked.push(w);
+          used.add(w.word);
+        }
+      }
+      // If Starter mode needs extra modismos beyond T1-2, pull lowest-tier remaining
+      if (picked.length < count) {
+        const overflow = eligible
+          .filter((w) => w.suit === suit && !used.has(w.word))
+          .sort((a, b) => a.tier - b.tier);
+        for (const w of overflow) {
+          if (picked.length >= count) break;
+          picked.push(w);
+          used.add(w.word);
+        }
+      }
+      for (const w of picked) deck.push(makeCard(w));
+    }
+
+    pickForSuit("noun", 10);
+    pickForSuit("verb", 10);
+    pickForSuit("adj", 10);
+    pickForSuit("slang", 10);
+
+    return deck;
+  }
+
+  // === SPANISH MORPHOLOGY + PHRASE ENGINE ===
+  function guessGender(card) {
+    if (card.gender) return card.gender;
+    const w = card.word.toLowerCase();
+    if (/(a|ión|dad|tad|tud|umbre)$/.test(w)) return "f";
+    return "m";
+  }
+
+  function conjugatePres3(card) {
+    if (card.pres3) return card.pres3;
+    const w = card.word.toLowerCase();
+    if (w.endsWith("ar") && w.length > 3) return w.slice(0, -2) + "a";
+    if ((w.endsWith("er") || w.endsWith("ir")) && w.length > 3) return w.slice(0, -2) + "e";
+    return card.word;
+  }
+
+  function feminizeAdj(card) {
+    if (card.fem) return card.fem;
+    const w = card.word.toLowerCase();
+    if (w.endsWith("o") && w.length > 2) return w.slice(0, -1) + "a";
+    return card.word;
+  }
+
   function resolveSequenceItems(sequence) {
     return sequence
       .map((item, idx) => {
@@ -211,7 +406,6 @@
       };
     }
 
-    // Check connector placement
     const first = items[0];
     const last = items[items.length - 1];
     if (first.type === "conn" && ["conj", "copula"].includes(first.conn.kind)) {
@@ -232,15 +426,12 @@
       }
     }
 
-    // Check Spanish word order between adjacent cards (when not separated by y / prep / copula)
     let hasNounBeforeVerb = false;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
       if (it.type !== "card") continue;
-
       if (it.card.suit === "noun") hasNounBeforeVerb = true;
 
-      // Look for immediate next card without a clause-breaking connector between
       let j = i + 1;
       let hasBridge = false;
       while (j < items.length && items[j].type === "conn") {
@@ -260,7 +451,7 @@
         if (it.card.suit === "adj" && nextCard.suit === "verb" && !hasNounBeforeVerb) {
           return {
             valid: false,
-            reason: `Place Verb before Adjective, or start with a Noun.`,
+            reason: "Place Verb before Adjective, or start with a Noun.",
             canAutoFix: true,
             structure: "none",
           };
@@ -268,7 +459,6 @@
       }
     }
 
-    // Determine grammatical richness
     const hasNoun = cards.some((c) => c.suit === "noun");
     const hasVerb = cards.some((c) => c.suit === "verb");
     const hasAdj  = cards.some((c) => c.suit === "adj");
@@ -288,74 +478,75 @@
     return { valid: true, reason: "", canAutoFix: false, structure, usedConn: hasAnyConn };
   }
 
-  function buildSpanishAndEnglish(items, overrideMeanings = null) {
-    if (!items.length) return { es: "", en: "", tokensEs: [] };
+  function buildSpanishAndEnglish(items, overrideCards = null) {
+    if (!items.length) return { es: "", en: "", rendered: [] };
 
-    const cards = items.filter((it) => it.type === "card").map((it) => it.card);
-    const allSameSuitNoConn = cards.length >= 2 && items.every((it) => it.type === "card") && new Set(cards.map((c) => c.suit)).size === 1;
+    const effectiveItems = items.map((it) => {
+      if (it.type === "card" && overrideCards && overrideCards.has(it.card.uid)) {
+        return { ...it, card: overrideCards.get(it.card.uid) };
+      }
+      return it;
+    });
 
-    // Helper for card display text in Spanish + English
+    const cards = effectiveItems.filter((it) => it.type === "card").map((it) => it.card);
+    const allSameSuitNoConn =
+      cards.length >= 2 &&
+      effectiveItems.every((it) => it.type === "card") &&
+      new Set(cards.map((c) => c.suit)).size === 1;
+
     let activeGender = "m";
     let sawSubject = false;
     const rendered = [];
 
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+    for (let i = 0; i < effectiveItems.length; i++) {
+      const it = effectiveItems[i];
       if (it.type === "conn") {
-        // Look ahead to next noun for article gender agreement
         let nextGender = "m";
-        for (let k = i + 1; k < items.length; k++) {
-          if (items[k].type === "card") {
-            if (items[k].card.gender) nextGender = items[k].card.gender;
+        for (let k = i + 1; k < effectiveItems.length; k++) {
+          if (effectiveItems[k].type === "card") {
+            nextGender = guessGender(effectiveItems[k].card);
             break;
           }
         }
         let esWord = it.conn.es;
         if (it.conn.id === "el") esWord = nextGender === "f" ? "la" : "el";
         if (it.conn.id === "un") esWord = nextGender === "f" ? "una" : "un";
-
         rendered.push({ type: "conn", es: esWord, en: it.conn.en, conn: it.conn, seqIndex: it.seqIndex });
         continue;
       }
 
       const c = it.card;
-      const customEn = overrideMeanings && overrideMeanings.has(c.uid) ? overrideMeanings.get(c.uid) : null;
       let esWord = c.word;
-      let enWord = customEn || c.meaning;
+      let enWord = c.meaning || c.word;
 
       if (c.suit === "noun") {
-        activeGender = c.gender || "m";
+        activeGender = guessGender(c);
         sawSubject = true;
       } else if (c.suit === "verb") {
-        if (sawSubject && c.pres3) {
-          esWord = c.pres3;
-          enWord = customEn ? customEn.replace(/^to\s+/i, "") : c.en3;
+        if (sawSubject) {
+          esWord = conjugatePres3(c);
+          enWord = c.en3 || enWord.replace(/^to\s+/i, "");
         }
       } else if (c.suit === "adj") {
-        if (activeGender === "f" && c.fem) esWord = c.fem;
+        if (activeGender === "f") esWord = feminizeAdj(c);
       }
 
       rendered.push({ type: "card", es: esWord, en: enWord, card: c, seqIndex: it.seqIndex });
     }
 
-    // Build Spanish string with natural "de + el = del" contraction & series joining
-    let esParts = [];
     if (allSameSuitNoConn) {
-      const words = rendered.map((r) => r.es);
-      const esStr = words.length === 2
-        ? `${words[0]} y ${words[1]}`
-        : `${words.slice(0, -1).join(", ")} y ${words[words.length - 1]}`;
+      const esWords = rendered.map((r) => r.es);
       const enWords = rendered.map((r) => r.en);
+      const esStr = esWords.length === 2
+        ? `${esWords[0]} y ${esWords[1]}`
+        : `${esWords.slice(0, -1).join(", ")} y ${esWords[esWords.length - 1]}`;
       const enStr = enWords.length === 2
         ? `${enWords[0]} and ${enWords[1]}`
         : `${enWords.slice(0, -1).join(", ")}, and ${enWords[enWords.length - 1]}`;
-      return {
-        es: capitalize(esStr),
-        en: capitalize(enStr),
-        rendered,
-      };
+      return { es: `${capitalize(esStr)}.`, en: `${capitalize(enStr)}.`, rendered };
     }
 
+    const esParts = [];
     for (let i = 0; i < rendered.length; i++) {
       const cur = rendered[i];
       const nxt = rendered[i + 1];
@@ -367,7 +558,6 @@
       }
     }
 
-    // Build natural English string (flip adjacent Noun + Adj -> Adj + Noun for readability)
     const enList = [];
     for (let i = 0; i < rendered.length; i++) {
       const cur = rendered[i];
@@ -380,12 +570,10 @@
       }
     }
 
-    const esRaw = esParts.join(" ");
-    const enRaw = enList.join(" ");
     const isExclam = cards.length === 1 && cards[0].suit === "slang";
     return {
-      es: isExclam ? `¡${capitalize(esRaw)}!` : `${capitalize(esRaw)}.`,
-      en: isExclam ? `${capitalize(enRaw)}!` : `${capitalize(enRaw)}.`,
+      es: isExclam ? `¡${capitalize(esParts.join(" "))}!` : `${capitalize(esParts.join(" "))}.`,
+      en: isExclam ? `${capitalize(enList.join(" "))}!` : `${capitalize(enList.join(" "))}.`,
       rendered,
     };
   }
@@ -485,7 +673,6 @@
 
     if (evalRes.usedWild) tags.push({ text: "WILD FLUSH", cls: "gold" });
 
-    // Grammar bonuses
     if (validation.valid) {
       if (validation.structure === "sentence") {
         chips += 45;
@@ -508,7 +695,6 @@
       }
     }
 
-    // Regional Vibe Bonus (2+ modismos from the same country/region)
     let regionalBonus = null;
     if (bossRule !== "no_slang") {
       const regCounts = {};
@@ -546,7 +732,6 @@
       tags.push({ text: "ECHO +4M", cls: "gold" });
     }
 
-    // Individual card chips, mods & implants
     for (const c of cards) {
       let cardChips = TIER_CHIPS[c.tier] || 10;
       if (bossRule === "heavy_filter" && c.tier <= 2) cardChips = Math.floor(cardChips / 2);
@@ -574,14 +759,55 @@
     return { evalRes, validation, phrase, chips, mult, glassFactor, tags, regionalBonus };
   }
 
+  // === SMART BALANCED DEALER (GUARANTEES 2 NOUN, 2 VERB, 2 ADJ ON DRAW & DISCARD) ===
+  function drawCardMatching(predicate) {
+    let idx = state.drawPile.findIndex(predicate);
+    if (idx === -1 && state.discardPile.length > 0) {
+      state.drawPile = shuffle([...state.discardPile, ...state.drawPile]);
+      state.discardPile = [];
+      idx = state.drawPile.findIndex(predicate);
+    }
+    if (idx !== -1) return state.drawPile.splice(idx, 1)[0];
+    return null;
+  }
+
+  function drawToFull() {
+    const mins = { noun: 2, verb: 2, adj: 2 };
+    for (const suit of ["noun", "verb", "adj"]) {
+      while (
+        state.hand.length < MAX_HAND_SIZE &&
+        state.hand.filter((c) => c.suit === suit).length < mins[suit]
+      ) {
+        const card = drawCardMatching((c) => c.suit === suit);
+        if (!card) break;
+        state.hand.push(card);
+      }
+    }
+
+    while (state.hand.length < MAX_HAND_SIZE) {
+      if (state.drawPile.length === 0) {
+        if (state.discardPile.length === 0) break;
+        state.drawPile = shuffle(state.discardPile);
+        state.discardPile = [];
+      }
+      const next = state.drawPile.pop();
+      if (!next) break;
+      state.hand.push(next);
+    }
+  }
+
   // === RUN / NODE FLOW ===
   function startNewRun() {
+    if (!bootReady) return;
     ensureAudio();
     sfx.execute();
     uidCounter = 1;
-    const starter = ALL_WORDS.filter((w) => w.pool === "starter").map(makeCard);
+    runCounter++;
+
+    const deck = sampleRunDeck(selectedDiff);
     state = {
-      deck: starter,
+      difficulty: selectedDiff,
+      deck,
       drawPile: [],
       hand: [],
       discardPile: [],
@@ -605,6 +831,7 @@
     $("game-screen").classList.add("active");
     renderConnectorTray();
     startNode(0);
+    warmDeckMeanings(runCounter);
   }
 
   function startNode(idx) {
@@ -623,18 +850,6 @@
     animateDeal = false;
     const cfg = getNodeConfig(idx);
     if (cfg.bossRule !== "none") showToast(cfg.bossLabel);
-  }
-
-  function drawToFull() {
-    while (state.hand.length < MAX_HAND_SIZE) {
-      if (state.drawPile.length === 0) {
-        if (state.discardPile.length === 0) break;
-        state.drawPile = shuffle(state.discardPile);
-        state.discardPile = [];
-      }
-      const next = state.drawPile.pop();
-      if (next) state.hand.push(next);
-    }
   }
 
   function sortHand(mode, playSound = true) {
@@ -781,7 +996,6 @@
       popEl($("hand-mult"));
     }
 
-    // Live Phrase Strip
     const strip = $("phrase-preview");
     strip.innerHTML = "";
     strip.classList.remove("empty", "valid", "invalid");
@@ -802,7 +1016,6 @@
       }
     }
 
-    // Validation hint & Fix Order button
     const statusRow = $("phrase-status-row");
     const statusText = $("phrase-status");
     const fixBtn = $("btn-fix-order");
@@ -820,7 +1033,6 @@
       fixBtn.classList.add("hidden");
     }
 
-    // Tags
     const tagsEl = $("hand-tags");
     tagsEl.innerHTML = "";
     for (const tag of calc.tags) {
@@ -831,8 +1043,8 @@
     }
 
     $("execute-count").textContent = cards.length;
-    $("btn-execute").disabled = cards.length === 0 || !calc.validation.valid || state.handsLeft <= 0;
-    $("btn-discard").disabled = cards.length === 0 || state.discardsLeft <= 0;
+    $("btn-execute").disabled = busyMT || cards.length === 0 || !calc.validation.valid || state.handsLeft <= 0;
+    $("btn-discard").disabled = busyMT || cards.length === 0 || state.discardsLeft <= 0;
   }
 
   // === COMPOSER INTERACTIONS ===
@@ -946,8 +1158,9 @@
     animateDeal = false;
   }
 
-  // === PHASE 2: MODE PICKER & DECODE RUSH ===
-  function openModePicker() {
+  // === PHASE 2: MODE PICKER & NEURAL DECODE RUSH ===
+  async function openModePicker() {
+    if (busyMT) return;
     const items = resolveSequenceItems(state.sequence);
     const cfg = getNodeConfig(state.nodeIndex);
     const calc = calculateHandScore(items, cfg.bossRule);
@@ -957,33 +1170,122 @@
     }
 
     sfx.execute();
-    pendingExecution = { items, cards: items.filter((it) => it.type === "card").map((it) => it.card), calc, cfg };
+    busyMT = true;
+    const execBtn = $("btn-execute");
+    execBtn.disabled = true;
+    execBtn.textContent = "TRANSLATING…";
+
+    const cards = items.filter((it) => it.type === "card").map((it) => it.card);
+    for (const c of cards) await ensureCardMeaning(c);
+
+    // Refresh rule-based English now that card meanings are guaranteed, then run neural MT
+    const freshPhrase = buildSpanishAndEnglish(items);
+    const translator = window.PalabratroTranslator;
+    const usedNeural = Boolean(translator && translator.isReady());
+    const finalEn = usedNeural
+      ? await translator.translate(freshPhrase.es, freshPhrase.en)
+      : freshPhrase.en;
+
+    calc.phrase = { ...freshPhrase, en: finalEn, usedNeural };
+    pendingExecution = { items, cards, calc, cfg };
+
+    busyMT = false;
+    execBtn.innerHTML = `EXECUTE (<span id="execute-count">${cards.length}</span>/5)`;
+    renderPreview(false);
+
     $("mode-phrase-text").textContent = calc.phrase.es;
+    const badge = $("mode-engine-badge");
+    badge.textContent = usedNeural ? "NEURAL MT ACTIVE" : "LOCAL ENGINE";
+    badge.className = `terminal-pill ${usedNeural ? "" : "amber"}`;
+    setModeButtonsBusy(false);
     $("mode-overlay").classList.remove("hidden");
   }
 
-  function startDecodeRush(mode) {
-    if (!pendingExecution) return;
-    const { items, cards, calc, cfg } = pendingExecution;
-    pendingExecution = null;
-    $("mode-overlay").classList.add("hidden");
+  function setModeButtonsBusy(busy) {
+    ["btn-mode-sentence", "btn-mode-words", "btn-mode-both", "btn-mode-cancel"].forEach((id) => {
+      $(id).disabled = busy;
+    });
+  }
 
-    // Build queue of prompts based on chosen mode
-    const queue = [];
-    if (mode === "words" || mode === "both") {
-      for (const c of cards) {
-        queue.push({ kind: "word", card: c });
+  async function buildSentenceChoicesAsync(items, cards, correctEn) {
+    const translator = window.PalabratroTranslator;
+    const useNeural = Boolean(translator && translator.isReady());
+    const knownPool = [
+      ...ALL_WORDS,
+      ...state.deck.filter((c) => c.meaning && c.meaning.trim()),
+    ];
+
+    const options = new Set([correctEn]);
+    let guard = 0;
+
+    while (options.size < 4 && guard < 18) {
+      guard++;
+      const overrides = new Map();
+      const swapCount = Math.min(cards.length, Math.random() < 0.65 ? 1 : 2);
+      const targets = shuffle(cards).slice(0, swapCount);
+
+      for (const t of targets) {
+        const alts = knownPool.filter((w) => w.suit === t.suit && w.word !== t.word && w.meaning !== t.meaning);
+        const pick = alts[Math.floor(Math.random() * alts.length)];
+        if (pick) overrides.set(t.uid, { ...pick, uid: t.uid });
+      }
+      if (!overrides.size) continue;
+
+      const mutated = buildSpanishAndEnglish(items, overrides);
+      const candidate = useNeural
+        ? await translator.translate(mutated.es, mutated.en)
+        : mutated.en;
+
+      if (candidate && candidate.toLowerCase() !== correctEn.toLowerCase()) {
+        options.add(candidate);
       }
     }
+
+    // Safety fallback if neural MT collapsed duplicates
+    while (options.size < 4) {
+      const overrides = new Map();
+      for (const t of cards) {
+        const alts = ALL_WORDS.filter((w) => w.suit === t.suit && w.meaning !== t.meaning);
+        const pick = alts[Math.floor(Math.random() * alts.length)];
+        if (pick) overrides.set(t.uid, { ...pick, uid: t.uid });
+      }
+      const fallbackEn = buildSpanishAndEnglish(items, overrides).en;
+      if (!options.has(fallbackEn)) options.add(fallbackEn);
+      else break;
+    }
+
+    return shuffle(Array.from(options));
+  }
+
+  async function startDecodeRush(mode) {
+    if (!pendingExecution || busyMT) return;
+    busyMT = true;
+    setModeButtonsBusy(true);
+
+    const { items, cards, calc, cfg } = pendingExecution;
+    let sentenceChoices = null;
     if (mode === "sentence" || mode === "both") {
-      queue.push({ kind: "sentence", items, cards, phrase: calc.phrase });
+      sentenceChoices = await buildSentenceChoicesAsync(items, cards, calc.phrase.en);
+    }
+
+    pendingExecution = null;
+    busyMT = false;
+    setModeButtonsBusy(false);
+    $("mode-overlay").classList.add("hidden");
+
+    const queue = [];
+    if (mode === "words" || mode === "both") {
+      for (const c of cards) queue.push({ kind: "word", card: c });
+    }
+    if (mode === "sentence" || mode === "both") {
+      queue.push({ kind: "sentence", items, cards, phrase: calc.phrase, choices: sentenceChoices });
     }
 
     let totalTime = mode === "sentence"
-      ? 6.5
+      ? 6.8
       : mode === "words"
         ? 3.8 + cards.length * 1.35
-        : 6.5 + cards.length * 1.35;
+        : 6.8 + cards.length * 1.35;
 
     if (hasImplant("reflex_cpu")) totalTime += 2.5;
     if (cfg.bossRule === "time_crunch") totalTime = Math.max(3.5, totalTime - 2.0);
@@ -1022,7 +1324,6 @@
       m += d.wordCorrect * 0.3;
       if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5 + reflexBonus;
     } else {
-      // BOTH (Full Sync)
       m += d.wordCorrect * 0.3;
       if (d.wordCorrect === d.cards.length && d.cards.length > 0) m += 0.5;
       if (d.sentenceOk) m += 0.8 + reflexBonus;
@@ -1032,7 +1333,6 @@
     if (d.timeLeft > 0 && anyRight) {
       m += Math.min(0.35, (d.timeLeft / d.totalTime) * 0.35);
     }
-
     return Math.round(m * 100) / 100;
   }
 
@@ -1068,32 +1368,20 @@
   }
 
   function buildWordChoices(card) {
-    const pool = ALL_WORDS.filter((w) => w.suit === card.suit && w.word !== card.word && w.meaning !== card.meaning);
-    const distractors = shuffle(pool).slice(0, 3).map((w) => w.meaning);
+    const pool = [
+      ...ALL_WORDS,
+      ...state.deck.filter((w) => w.meaning && w.meaning.trim()),
+    ].filter(
+      (w) =>
+        w.suit === card.suit &&
+        w.word !== card.word &&
+        w.meaning &&
+        w.meaning.toLowerCase() !== card.meaning.toLowerCase()
+    );
+
+    const uniqMeanings = Array.from(new Set(pool.map((w) => w.meaning)));
+    const distractors = shuffle(uniqMeanings).slice(0, 3);
     return shuffle([card.meaning, ...distractors]);
-  }
-
-  function buildSentenceChoices(items, cards, correctEn) {
-    const options = new Set([correctEn]);
-    let guard = 0;
-
-    while (options.size < 4 && guard < 40) {
-      guard++;
-      const overrides = new Map();
-      const swapCount = Math.min(cards.length, Math.random() < 0.6 ? 1 : 2);
-      const targets = shuffle(cards).slice(0, swapCount);
-
-      for (const t of targets) {
-        const altPool = ALL_WORDS.filter((w) => w.suit === t.suit && w.meaning !== t.meaning);
-        const pick = altPool[Math.floor(Math.random() * altPool.length)];
-        if (pick) overrides.set(t.uid, pick.meaning);
-      }
-
-      const fake = buildSpanishAndEnglish(items, overrides).en;
-      if (fake && fake !== correctEn) options.add(fake);
-    }
-
-    return shuffle(Array.from(options));
   }
 
   function showDecodePrompt() {
@@ -1133,13 +1421,12 @@
     } else {
       $("decode-phase-badge").textContent = d.mode === "both" ? "FULL SYNC // SENTENCE" : "DECODE // SENTENCE";
       suitEl.className = "badge suit-noun";
-      suitEl.textContent = "TRANSLATE PHRASE";
+      suitEl.textContent = "TRANSLATE SENTENCE";
       $("decode-word").textContent = q.phrase.es;
       $("decode-sub").textContent = "Pick the matching English translation";
 
       choicesWrap.className = "decode-choices";
-      const choices = buildSentenceChoices(q.items, q.cards, q.phrase.en);
-      choices.forEach((opt, idx) => {
+      q.choices.forEach((opt, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "choice-btn";
@@ -1206,7 +1493,6 @@
     state.totalScore += finalScore;
     saveRecord(state.totalScore, state.nodeIndex + 1);
 
-    // Glass shatter & discard
     const shattered = [];
     const playedUids = new Set(d.cards.map((c) => c.uid));
     const keptHand = [];
@@ -1228,10 +1514,12 @@
     drawToFull();
     sortHand(state.sortMode, false);
 
-    // Populate Result Modal
     $("result-hand-name").textContent = d.calc.evalRes.name;
     $("result-phrase-es").textContent = d.calc.phrase.es;
     $("result-phrase-en").textContent = d.calc.phrase.en;
+    $("result-mt-tag").textContent = d.calc.phrase.usedNeural
+      ? "TRANSLATED BY ON-DEVICE NEURAL MT"
+      : "TRANSLATED BY LOCAL GRAMMAR ENGINE";
 
     const glassTxt = d.calc.glassFactor > 1 ? ` × ${d.calc.glassFactor.toFixed(2).replace(/\.00$/, "")} GLASS` : "";
     const modeLabel = d.mode === "both" ? "Full Sync" : d.mode === "sentence" ? "Sentence Decode" : "Word Decode";
@@ -1248,7 +1536,6 @@
       shatterEl.classList.add("hidden");
     }
 
-    // Regional Flair Cultural Fact
     const factBox = $("result-country-fact");
     if (d.calc.regionalBonus) {
       const meta = d.calc.regionalBonus.meta;
@@ -1262,7 +1549,6 @@
       factBox.classList.add("hidden");
     }
 
-    // Word breakdown review
     const rev = $("result-cards-review");
     rev.innerHTML = "";
     for (const c of d.cards) {
@@ -1310,19 +1596,36 @@
   }
 
   // === BLACK-MARKET SHOP ===
-  function rollShopInventory() {
+  async function rollShopInventory() {
+    const maxTier = DIFF_MODES[state.difficulty].maxTier;
     const ownedIds = new Set(state.implants.map((i) => i.id));
+    const ownedWords = new Set(state.deck.map((c) => c.word));
+    const aiOnline = window.PalabratroTranslator && window.PalabratroTranslator.isReady();
+
     const availImplants = shuffle(IMPLANTS_POOL.filter((i) => !ownedIds.has(i.id))).slice(0, 2);
-    const availCards = shuffle(ALL_WORDS.filter((w) => w.pool === "shop")).slice(0, 2);
+
+    const cardCandidates = wordBank.filter(
+      (w) =>
+        w.tier <= maxTier &&
+        !ownedWords.has(w.word) &&
+        (aiOnline || (w.meaning && w.meaning.trim()))
+    );
+
+    const slangPick = shuffle(cardCandidates.filter((w) => w.suit === "slang"))[0];
+    const otherPick = shuffle(cardCandidates.filter((w) => w.suit !== "slang"))[0];
+    const pickedCards = [slangPick, otherPick].filter(Boolean).map((item) => ({ ...item, cost: 3, sold: false }));
+
+    for (const c of pickedCards) await ensureCardMeaning(c);
+
     shopState = {
       implants: availImplants.map((item) => ({ ...item, sold: false })),
-      cards: availCards.map((item) => ({ ...item, cost: 3, sold: false })),
+      cards: pickedCards,
       upgradeCost: 4,
     };
   }
 
-  function openShop(earned) {
-    rollShopInventory();
+  async function openShop(earned) {
+    await rollShopInventory();
     $("shop-node-cleared").textContent = `${getNodeConfig(state.nodeIndex).name} BREACHED (+₵${earned})`;
     renderShop();
     $("shop-overlay").classList.remove("hidden");
@@ -1390,9 +1693,11 @@
     }
   }
 
-  function openModPicker() {
+  async function openModPicker() {
     if (state.credits < shopState.upgradeCost || !state.deck.length) return;
     const candidates = shuffle(state.deck).slice(0, 4);
+    for (const c of candidates) await ensureCardMeaning(c);
+
     const modType = ["holo", "neon", "glass"][Math.floor(Math.random() * 3)];
     const mod = MOD_META[modType];
 
@@ -1430,7 +1735,7 @@
 
   // === DECK VIEWER ===
   function renderDeckModal() {
-    $("deck-stats").textContent = `${state.deck.length} cards · ${state.seenWords.size}/${ALL_WORDS.length} seen`;
+    $("deck-stats").textContent = `${state.deck.length} in deck · ${state.seenWords.size} seen · ${wordBank.length.toLocaleString()} total lexicon`;
     $("deck-study-toggle").textContent = studyShowAll ? "HIDE UNSEEN" : "SHOW ALL MEANINGS";
     const list = $("deck-list");
     list.innerHTML = "";
@@ -1453,7 +1758,7 @@
           ${c.mod ? `<span class="mod-${c.mod}-text" style="margin-left:5px;font-family:var(--font-mono);font-size:0.64rem">[${MOD_META[c.mod].label}]</span>` : ""}
         </div>
         <div style="text-align:right">
-          <div>${revealed ? c.meaning : "???"}</div>
+          <div>${revealed ? (c.meaning || "translating…") : "???"}</div>
           <small>${revealed ? c.note : "Decode to reveal"}</small>
         </div>
       `;
@@ -1469,7 +1774,7 @@
 
     if (victory) {
       title.innerHTML = `CORE<span> BREACHED</span>`;
-      sub.textContent = `All 6 Firewalls shattered! Earned ₵${earned}. Ready for Overclock?`;
+      sub.textContent = `All 6 Firewalls shattered on ${DIFF_MODES[state.difficulty].label}! Earned ₵${earned}.`;
       contBtn.classList.remove("hidden");
     } else {
       title.innerHTML = `FIREWALL<span> HELD</span>`;
@@ -1482,7 +1787,7 @@
       <div class="stat-box"><span>TOTAL CHIPS</span><strong>${state.totalScore.toLocaleString()}</strong></div>
       <div class="stat-box"><span>NODE REACHED</span><strong>${state.nodeIndex + 1}</strong></div>
       <div class="stat-box"><span>DECODE ACC</span><strong>${acc}%</strong></div>
-      <div class="stat-box"><span>WORDS SEEN</span><strong>${state.seenWords.size}/${ALL_WORDS.length}</strong></div>
+      <div class="stat-box"><span>WORDS DECODED</span><strong>${state.seenWords.size}</strong></div>
     `;
 
     $("end-overlay").classList.remove("hidden");
@@ -1494,6 +1799,14 @@
     if (rec.bestScore > 0) {
       $("title-best").textContent = `BEST RUN: ${rec.bestScore.toLocaleString()} CHIPS · NODE ${rec.bestNode}`;
     }
+
+    $("diff-selector").querySelectorAll(".diff-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedDiff = btn.dataset.diff;
+        $("diff-selector").querySelectorAll(".diff-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        sfx.select();
+      });
+    });
 
     $("btn-start").addEventListener("click", startNewRun);
     $("btn-sort-suit").addEventListener("click", () => sortHand("suit"));
@@ -1507,6 +1820,7 @@
     $("btn-mode-words").addEventListener("click", () => startDecodeRush("words"));
     $("btn-mode-both").addEventListener("click", () => startDecodeRush("both"));
     $("btn-mode-cancel").addEventListener("click", () => {
+      if (busyMT) return;
       pendingExecution = null;
       $("mode-overlay").classList.add("hidden");
     });
@@ -1514,11 +1828,11 @@
     $("btn-result-continue").addEventListener("click", closeResultAndAdvance);
 
     $("shop-upgrade-btn").addEventListener("click", openModPicker);
-    $("shop-reroll-btn").addEventListener("click", () => {
+    $("shop-reroll-btn").addEventListener("click", async () => {
       if (state.credits < 2) return;
       state.credits -= 2;
       sfx.select();
-      rollShopInventory();
+      await rollShopInventory();
       renderShop();
     });
     $("btn-next-node").addEventListener("click", () => {
@@ -1554,7 +1868,6 @@
     });
     $("btn-end-restart").addEventListener("click", startNewRun);
 
-    // Keyboard shortcuts for desktop players
     window.addEventListener("keydown", (e) => {
       if (decodeState && ["1", "2", "3", "4"].includes(e.key)) {
         const idx = Number(e.key) - 1;
@@ -1562,7 +1875,7 @@
         if (btn) btn.click();
         return;
       }
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !busyMT) {
         $("mode-overlay").classList.add("hidden");
         $("pick-overlay").classList.add("hidden");
         $("deck-overlay").classList.add("hidden");
@@ -1576,6 +1889,8 @@
         }
       }
     });
+
+    bootApp();
   }
 
   init();
